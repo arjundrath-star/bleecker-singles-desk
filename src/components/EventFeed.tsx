@@ -15,6 +15,12 @@ const COLORS: Record<string, string> = {
   listed: "var(--green)", reprice_approved: "var(--violet)", held: "var(--amber)",
 };
 
+function withSkus(msg: string) {
+  return msg.split(/(BT-\d{6})/).map((part, i) =>
+    /^BT-\d{6}$/.test(part) ? <span key={i} style={{ whiteSpace: "nowrap" }}>{part}</span> : part,
+  );
+}
+
 export default function EventFeed({ initial }: { initial: EventRow[] }) {
   const [events, setEvents] = useState(initial);
   const last = useRef(initial.reduce((m, e) => Math.max(m, e.id), 0));
@@ -46,7 +52,7 @@ export default function EventFeed({ initial }: { initial: EventRow[] }) {
             style={{ padding: "9px 0", borderTop: "1px solid var(--line)", fontSize: 16, lineHeight: 1.4, display: "grid", gridTemplateColumns: "74px 1fr", gap: 10 }}
           >
             <span className="condensed" style={{ color: "var(--muted)", fontSize: 16, fontWeight: 700 }}>{stamp(e.created_at)}</span>
-            <span style={{ borderLeft: `3px solid ${COLORS[e.type] ?? "var(--line)"}`, paddingLeft: 10 }}>{e.message}</span>
+            <span style={{ borderLeft: `3px solid ${COLORS[e.type] ?? "var(--line)"}`, paddingLeft: 10 }}>{withSkus(e.message)}</span>
           </li>
         ))}
       </ol>

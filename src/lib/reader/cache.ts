@@ -14,7 +14,10 @@ export const ReadingSchema = z.object({
   grader: z.enum(["PSA", "BGS", "CGC"]).nullable(),
   grade: z.union([z.string(), z.number()]).nullable().transform((v) => (v == null ? null : String(v))),
   cert_number: z.union([z.string(), z.number()]).nullable().transform((v) => (v == null ? null : String(v))),
-  confidence: z.number().min(0).max(1),
+  confidence: z
+    .union([z.number(), z.string().regex(/^\s*(0(\.\d+)?|1(\.0+)?)\s*$/)])
+    .transform((v) => Number(v))
+    .pipe(z.number().min(0).max(1)),
 });
 
 export const CachedReading = ReadingSchema.extend({

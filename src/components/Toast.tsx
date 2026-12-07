@@ -49,9 +49,8 @@ export default function Toast() {
         boxShadow: "0 18px 50px rgba(0,0,0,0.45)", color: "var(--ink)",
       }}
     >
-      <div style={{ color: "var(--orange)", fontWeight: 800, fontSize: 22 }}>Pull now</div>
-      <div style={{ fontSize: 20, marginTop: 4 }}>
-        {c.label}, {c.locationName}, {c.caseSlot}
+      <div style={{ fontSize: 21, fontWeight: 600, lineHeight: 1.35 }}>
+        <span style={{ color: "var(--orange)", fontWeight: 800 }}>Pull now:</span> {c.label}, {c.locationName}, {c.caseSlot}
       </div>
       <div style={{ color: "var(--muted)", fontSize: 16, marginTop: 6 }}>
         Online order {ticket.orderRef}. <a href="/tickets" style={{ color: "var(--ink)", textDecoration: "underline" }}>Open pull tickets</a>
