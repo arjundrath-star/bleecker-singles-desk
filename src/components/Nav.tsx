@@ -52,7 +52,7 @@ export default function Nav({ active, title, description, role, store, shopifyLi
   }, []);
 
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "248px minmax(0, 1fr)", minHeight: "100vh", overflowX: "hidden" }}>
+    <div style={{ display: "grid", gridTemplateColumns: "248px minmax(0, 1fr)", minHeight: "100vh", overflowX: "clip" }}>
       <nav
         aria-label="Main"
         style={{ background: "var(--surface)", borderRight: "1px solid var(--border)", padding: "20px 16px", display: "flex", flexDirection: "column", position: "sticky", top: 0, height: "100vh" }}

@@ -16,7 +16,11 @@ const CHARIZARD = path.join(SCANS, "mega-charizard-x-ex-mep-023-psa9.jpg");
 const GENGAR = path.join(SCANS, "mega-gengar-ex-m2a-230-psa9-jp.jpg");
 const args = process.argv.slice(2);
 const VW = 1600, VH = 900;
-const FONT = "/usr/share/fonts/opentype/inter/Inter-Medium.otf";
+const LIVE = process.env.SHOPIFY_MODE === "live";
+function shopDomainEnv(): string {
+  const s = (process.env.SHOPIFY_SHOP ?? "").replace(/^https?:\/\//, "").replace(/\/$/, "");
+  return s.includes(".") ? s : `${s}.myshopify.com`;
+}
 
 function ffmpegBin(): string {
   for (const b of ["ffmpeg", path.join(process.env.HOME ?? "", ".local/bin/ffmpeg")]) {
@@ -29,9 +33,9 @@ function ffmpegBin(): string {
   return require("ffmpeg-static") as string;
 }
 
-function run(cmd: string, a: string[]) {
+function run(cmd: string, a: string[], env: Record<string, string> = {}) {
   console.log(`$ ${cmd} ${a.join(" ")}`);
-  execFileSync(cmd, a, { stdio: "inherit", cwd: ROOT });
+  execFileSync(cmd, a, { stdio: "inherit", cwd: ROOT, env: { ...process.env, ...env } });
 }
 
 async function portBusy(): Promise<boolean> {
@@ -107,7 +111,7 @@ class Director {
   constructor(readonly page: Page) {}
 
   async goto(url: string) {
-    await this.page.goto(BASE + url, { waitUntil: "load" });
+    await this.page.goto(url.startsWith("http") ? url : BASE + url, { waitUntil: "load" });
     await this.page.evaluate(() => document.fonts.ready);
     await this.page.waitForTimeout(150);
   }
@@ -168,9 +172,13 @@ async function recordPass(): Promise<{ video: string; t0: number; timing: Timing
   const videoStart = Date.now();
   const d = new Director(page);
   const urls: UrlMark[] = [];
+  const loads: number[] = [];
   page.on("framenavigated", (f) => {
     if (f === page.mainFrame()) urls.push({ at: (Date.now() - videoStart) / 1000, url: f.url() });
   });
+  // Full page loads repaint later than the navigation event; the URL pill waits for DOMContentLoaded
+  // (the load event trails first paint by ~0.8 s on the Shopify storefront).
+  page.on("domcontentloaded", () => loads.push((Date.now() - videoStart) / 1000));
   const shot = async (name: string) => {
     if (shots) await page.screenshot({ path: path.join(SHOTS, name) });
   };
@@ -181,10 +189,23 @@ async function recordPass(): Promise<{ video: string; t0: number; timing: Timing
   const gengar = cards.find((c) => c.name === "Mega Gengar ex")!;
   const emolga = cards.find((c) => c.name === "Emolga")!;
 
+  // Off camera: log into the password-protected storefront in live mode.
+  if (LIVE) {
+    const domain = shopDomainEnv();
+    await page.goto(`https://${domain}/password`, { waitUntil: "load" });
+    const pw = page.locator('input[type="password"]').first();
+    if (await pw.count()) {
+      if (!(await pw.isVisible())) await page.getByRole("button", { name: /password/i }).first().click().catch(() => {});
+      await pw.fill(process.env.SHOPIFY_STOREFRONT_PASSWORD ?? "");
+      await pw.press("Enter");
+      await page.waitForLoadState("load");
+    }
+    await page.goto(`https://${domain}/products/${emolga.handle}`, { waitUntil: "load" });
+  }
   // Off camera: warm every route once.
   for (const r of ["/scan", "/watch", "/tickets", "/sim", "/store", `/store/${emolga.handle}`]) await d.goto(r);
   await d.goto("/");
-  await page.mouse.move(700, 540);
+  await page.mouse.move(130, 700); // empty sidebar space, off any text
   await page.waitForTimeout(300);
   const t0 = (Date.now() - videoStart) / 1000;
   const timing: Timing[] = [];
@@ -228,10 +249,10 @@ async function recordPass(): Promise<{ video: string; t0: number; timing: Timing
   // Row 2: storefront
   mark(2, 22);
   await d.glideClick(page.getByRole("link", { name: "View on online store" }));
-  await page.waitForURL("**/store/**");
+  await page.waitForURL(/\/(store|products)\//);
   await d.afterNav();
-  const productUrl = new URL(page.url()).pathname;
-  await d.glide(page.getByRole("button", { name: "Add to cart" }));
+  const productUrl = LIVE ? page.url() : new URL(page.url()).pathname;
+  await d.glide(page.locator("button:visible", { hasText: /^\s*Add to cart\s*$/i }).first());
   await shot("05-store-live.png");
   await d.hold(2000);
 
@@ -243,8 +264,24 @@ async function recordPass(): Promise<{ video: string; t0: number; timing: Timing
   await d.glideClick(page.getByRole("button", { name: "Charge" }));
   await page.getByText(/^Charged /).waitFor();
   await d.hold(800);
+  if (LIVE) {
+    // Stay on the Charged screen until the real storefront reports the card unavailable.
+    for (let i = 0; i < 30; i++) {
+      try {
+        const r = await page.request.get(`${productUrl}.js`);
+        if (r.ok() && (await r.json()).available === false) break;
+      } catch {}
+      await d.hold(500);
+    }
+  }
   await d.goto(productUrl);
-  await d.glide(page.getByRole("button", { name: "Sold out" }));
+  const soldOut = page.locator("button:visible", { hasText: /^\s*Sold out\s*$/i }).first();
+  // The real storefront has no live polling: reload until Shopify shows the sale (a few seconds at most).
+  for (let i = 0; LIVE && i < 12 && !(await soldOut.count()); i++) {
+    await d.hold(800);
+    await d.goto(productUrl);
+  }
+  await d.glide(soldOut);
   await d.hold(300);
   await shot("06-sold-out.png");
   await d.hold(1100);
@@ -316,7 +353,13 @@ async function recordPass(): Promise<{ video: string; t0: number; timing: Timing
     await ctx2.close();
   }
   await browser.close();
-  return { video: file, t0, timing, urls, duration };
+  // Shift each full-page navigation to its load event so the pill matches what is painted.
+  const adjusted = urls.map((u, i) => {
+    const next = urls[i + 1]?.at ?? Infinity;
+    const load = loads.find((l) => l >= u.at && l < next && l - u.at < 6);
+    return load === undefined ? u : { ...u, at: load + 0.1 };
+  });
+  return { video: file, t0, timing, urls: adjusted, duration };
 }
 
 // ---------- composite ----------
@@ -360,7 +403,7 @@ function displayUrl(u: string): string {
 
 function urlSegments(t0: number, duration: number, urls: UrlMark[]) {
   const segs: { a: number; b: number; text: string }[] = [];
-  const marks = urls.map((m) => ({ t: Math.max(0, m.at - t0), text: displayUrl(m.url) }));
+  const marks = urls.map((m) => ({ t: Math.max(0, m.at - t0), text: displayUrl(m.url) })).sort((x, y) => x.t - y.t);
   for (let i = 0; i < marks.length; i++) {
     const a = marks[i].t, b = i + 1 < marks.length ? marks[i + 1].t : duration + 5;
     if (b - a <= 0.01) continue;
@@ -412,10 +455,15 @@ async function main() {
   if (!args.includes("--skip-build")) run("npm", ["run", "build"]);
   const legacy = path.join(OUT, "singles-desk-demo-captions.mp4");
   if (fs.existsSync(legacy)) fs.rmSync(legacy);
-  run("npm", ["run", "db:reset"]);
-  run("npm", ["run", "seed"]);
-  run("npm", ["run", "prewarm"]);
-  if (process.env.SHOPIFY_MODE === "live") run("npm", ["run", "shopify:setup"]);
+  // Seed always runs against the mock gateway; in live mode shopify:setup then links every
+  // seeded card to its Shopify product by handle and resets quantities.
+  run("npm", ["run", "db:reset"], { SHOPIFY_MODE: "mock" });
+  run("npm", ["run", "seed"], { SHOPIFY_MODE: "mock" });
+  run("npm", ["run", "prewarm"], { SHOPIFY_MODE: "mock" });
+  if (LIVE) {
+    run("npm", ["run", "shopify:setup"]);
+    run("npx", ["tsx", "scripts/shopify-clean-demo.ts"]);
+  }
   const server = await startServer();
   let rec;
   try {
