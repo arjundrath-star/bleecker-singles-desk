@@ -1,5 +1,5 @@
 // QA: renders demo/architecture.html to demo/out/architecture.png, then
-// extracts one frame every 2 s from both videos into demo/out/qa/ and
+// extracts one frame every 2 s from the video into demo/out/qa/ and
 // prints each video's duration and size. Look at every frame after running it.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -51,7 +51,6 @@ async function main() {
   fs.rmSync(QA, { recursive: true, force: true });
   fs.mkdirSync(QA, { recursive: true });
   frames("singles-desk-demo.mp4", "plain");
-  frames("singles-desk-demo-captions.mp4", "captions");
 }
 
 main().catch((err) => {

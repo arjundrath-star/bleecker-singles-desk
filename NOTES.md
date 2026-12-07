@@ -67,3 +67,26 @@ Raw cards use the live TCGplayer market from pokemontcg.io (list in the seed out
 
 - Check the fixture center prices above against real eBay sold listings before showing numbers as anything but samples.
 - Shopify live mode (13.9): code written and typechecked against the 2026-10 Admin API docs, not run. Needs `.env.local` credentials. Setup also needs `write_locations` (locationAdd) and `write_files` (local photo upload) on top of the documented scopes.
+
+## Redesign pass (REDESIGN.md), 2026-12-07
+
+Started 3:43 pm ET against a 4:30 pm deadline. The plan's budgets add up to 63 minutes, so the cut ladder applied from the start: no camera zoom. Captions were cut by Arjun mid-pass: one uncaptioned video only, and the caption code path and captioned file are deleted.
+
+Decisions:
+
+1. **Accent `#3F8E53`** (Bleecker's identity green), `#2F6E40` for accent text and hover. Their red `#E62925` is not used: it collides with critical states. No logo, text wordmark only.
+2. **Tokens.** New light tokens live in `globals.css`. The old names (`--bg`, `--panel`, `--orange` and so on) are kept as aliases of the new tokens so no component can fall back to navy. Archivo is replaced by Inter. `PriceSticker.tsx` is deleted; prices use `Price.tsx` (tabular, weight 600, plain).
+3. **Numbered callouts.** `label-band.ts` only finds the top and bottom of the red PSA frame, not individual fields, so the five boxes are fixed slices of that band in label reading order (1 set and language, 2 number, 3 name, 4 grade, 5 cert). On the full photo the label is about 50 px tall and five badges overlapped, so the Photo card shows a 2x enlarged strip of the label with the boxes, and the badges sit outside the label edge (left boxes left, right boxes right). The full photo below gets one outline around the label. Raw cards keep boxes on the full photo (name, number). No lines anywhere.
+4. **Inventory "Needs review"** uses the same `computeWatch` set as Price watch, and listed cards in it show the Needs review pill.
+5. **Price watch "Aging" tab** holds Emolga in the demo (a 9% change, not a market move), so the recorder clicks the Aging tab first.
+6. **Cursor targeting.** The arrow tip lands in the lower right of each target (86% across, 82% down) so the body trails off the label text.
+7. **Dev indicator** turned off in `next.config.ts` so it never shows in screenshots.
+8. **Two dev servers.** Next 16 refuses a second `next dev` in the same folder. The live Shopify agent used `SD_DB_PATH` pointing at a scratch copy so its test sale did not touch `data/singles.db`.
+
+## Live Shopify (step D)
+
+- Shop: Bleecker Trading (Demo). All 11 required scopes granted.
+- Works through the Admin API: token, setup (2 locations, 4 collections, 13 sealed/preorder products, 35 singles with images, published to Online Store and POS), listing from the Scan route, POS sale as a real order (`orderCreate`, decremented the right location, checked after every order), batched `nodes(ids:)` inventory poll with throttle backoff. The Point of Sale publish was silently failing before (channel name not recognized); fixed.
+- **Blocked:** the real storefront shows every single as Sold out while the Admin API shows 1 available. The two stores were created through the API and are not in local pickup or a shipping profile, so the Online Store does not count their stock. Turning on local pickup through the API needs `write_shipping` (not granted). `locationEdit fulfillsOnlineOrders: true` changed nothing (already true). Delivery profiles cannot be read without shipping scopes.
+- **Fix (either):** Shopify admin > Settings > Shipping and delivery > Local pickup, turn on for West Village and Upper West Side. Or grant `write_shipping` and rerun `npm run shopify:setup`, which enables pickup itself.
+- So the video is recorded in **simulated mode**: the storyboard needs Add to cart on the storefront before the POS sale. `.env.local` stays `SHOPIFY_MODE=live`; the recorder was run with `SHOPIFY_MODE=mock`. To re-record live after the fix: `npm run record` (it runs `shopify:setup` against the fresh seed in live mode). The live storefront path in the recorder (password page login, real product URL) is not written yet.

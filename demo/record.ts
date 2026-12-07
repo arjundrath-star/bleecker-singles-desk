@@ -1,7 +1,7 @@
 // Records the 60 second demo. `npm run record` does everything:
-// build, then for each pass (no captions, captions): db:reset, seed, prewarm,
-// start the server, drive the storyboard, encode with ffmpeg.
-// Flags: --skip-build, --only=plain|captions
+// build, db:reset, seed, prewarm, start the server, drive the storyboard once at
+// 1600x900, then composite it into a 1920x1080 browser frame with ffmpeg.
+// Flags: --skip-build
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -15,7 +15,8 @@ const BASE = "http://localhost:3100";
 const CHARIZARD = path.join(SCANS, "mega-charizard-x-ex-mep-023-psa9.jpg");
 const GENGAR = path.join(SCANS, "mega-gengar-ex-m2a-230-psa9-jp.jpg");
 const args = process.argv.slice(2);
-const only = args.find((a) => a.startsWith("--only="))?.split("=")[1];
+const VW = 1600, VH = 900;
+const FONT = "/usr/share/fonts/opentype/inter/Inter-Medium.otf";
 
 function ffmpegBin(): string {
   for (const b of ["ffmpeg", path.join(process.env.HOME ?? "", ".local/bin/ffmpeg")]) {
@@ -63,97 +64,66 @@ function stopServer(child: ChildProcess) {
 
 // ---------- browser helpers ----------
 
+// macOS-style arrow, hotspot at the tip (top-left of the SVG). Click: 16px ring fading over 250 ms.
 const CURSOR_SCRIPT = `
 (() => {
   if (window.__sdCursor) return;
   window.__sdCursor = true;
   const install = () => {
-    const dot = document.createElement('div');
-    dot.id = '__sd_cursor';
-    Object.assign(dot.style, {
-      position: 'fixed', zIndex: '2147483647', pointerEvents: 'none', width: '22px', height: '22px',
-      marginLeft: '-11px', marginTop: '-11px', borderRadius: '50%', background: '#fff',
-      boxShadow: '0 0 0 3px #141634, 0 2px 8px rgba(0,0,0,0.35)', left: '-100px', top: '-100px',
-      transition: 'transform 120ms ease-out',
+    const c = document.createElement('div');
+    c.id = '__sd_cursor';
+    c.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 1.5 L2 19.5 L6.6 15.3 L9.6 22 L12.9 20.6 L9.9 14 L16.2 14 Z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+    Object.assign(c.style, {
+      position: 'fixed', zIndex: '2147483647', pointerEvents: 'none', width: '24px', height: '24px',
+      marginLeft: '-2px', marginTop: '-1.5px', left: '-100px', top: '-100px',
+      filter: 'drop-shadow(0 1px 1.5px rgba(0,0,0,0.35))',
     });
-    document.documentElement.appendChild(dot);
+    document.documentElement.appendChild(c);
     const saved = JSON.parse(sessionStorage.getItem('__sd_cursor_pos') || 'null');
-    if (saved) { dot.style.left = saved.x + 'px'; dot.style.top = saved.y + 'px'; }
+    if (saved) { c.style.left = saved.x + 'px'; c.style.top = saved.y + 'px'; }
     document.addEventListener('mousemove', (e) => {
-      dot.style.left = e.clientX + 'px';
-      dot.style.top = e.clientY + 'px';
+      c.style.left = e.clientX + 'px';
+      c.style.top = e.clientY + 'px';
       sessionStorage.setItem('__sd_cursor_pos', JSON.stringify({ x: e.clientX, y: e.clientY }));
     }, true);
     document.addEventListener('mousedown', (e) => {
-      dot.style.transform = 'scale(0.8)';
       const r = document.createElement('div');
       Object.assign(r.style, {
         position: 'fixed', zIndex: '2147483646', pointerEvents: 'none', left: e.clientX + 'px', top: e.clientY + 'px',
-        width: '18px', height: '18px', marginLeft: '-9px', marginTop: '-9px', borderRadius: '50%',
-        border: '3px solid #FF8A3D', opacity: '1', transition: 'all 450ms ease-out',
+        width: '16px', height: '16px', marginLeft: '-8px', marginTop: '-8px', borderRadius: '50%',
+        border: '2px solid rgba(17,17,17,0.55)', opacity: '1', transition: 'all 250ms ease-out',
       });
       document.documentElement.appendChild(r);
-      requestAnimationFrame(() => Object.assign(r.style, { width: '64px', height: '64px', marginLeft: '-32px', marginTop: '-32px', opacity: '0' }));
-      setTimeout(() => r.remove(), 500);
+      requestAnimationFrame(() => Object.assign(r.style, { width: '30px', height: '30px', marginLeft: '-15px', marginTop: '-15px', opacity: '0' }));
+      setTimeout(() => r.remove(), 300);
     }, true);
-    document.addEventListener('mouseup', () => { dot.style.transform = 'scale(1)'; }, true);
   };
   if (document.documentElement) install(); else document.addEventListener('DOMContentLoaded', install);
 })();
 `;
 
 class Director {
-  caption: string | null = null;
-  mouse = { x: 960, y: 540 };
-  constructor(readonly page: Page, readonly captions: boolean) {}
-
-  async applyCaption() {
-    if (!this.captions) return;
-    await this.page.evaluate((text) => {
-      let el = document.getElementById("__sd_caption");
-      if (!text) {
-        el?.remove();
-        return;
-      }
-      if (!el) {
-        el = document.createElement("div");
-        el.id = "__sd_caption";
-        Object.assign(el.style, {
-          position: "fixed", left: "24px", bottom: "24px", zIndex: "2147483600", pointerEvents: "none",
-          font: "600 26px var(--font-archivo), Archivo, sans-serif", color: "#fff",
-          background: "rgba(20, 22, 52, 0.85)", borderRadius: "10px", padding: "10px 18px",
-          border: "1px solid rgba(243, 244, 255, 0.28)",
-        });
-        document.body.appendChild(el);
-      }
-      el.textContent = text;
-    }, this.caption);
-  }
-
-  async setCaption(text: string | null) {
-    this.caption = text;
-    await this.applyCaption();
-  }
+  mouse = { x: 800, y: 450 };
+  constructor(readonly page: Page) {}
 
   async goto(url: string) {
     await this.page.goto(BASE + url, { waitUntil: "load" });
     await this.page.evaluate(() => document.fonts.ready);
     await this.page.waitForTimeout(150);
-    await this.applyCaption();
   }
 
   async afterNav() {
     await this.page.waitForLoadState("load");
     await this.page.evaluate(() => document.fonts.ready);
-    await this.applyCaption();
   }
 
   async glide(loc: Locator) {
     await loc.scrollIntoViewIfNeeded();
     const b = await loc.boundingBox();
     if (!b) throw new Error("No bounding box");
-    const x = b.x + b.width / 2;
-    const y = b.y + b.height / 2;
+    // Tip lands in the lower right of the target; the arrow body trails down-right, off the label text.
+    const x = b.x + Math.min(b.width - 6, Math.max(b.width * 0.86, b.width - 28));
+    const y = b.y + Math.min(b.height - 3, b.height * 0.82);
     await this.page.mouse.move(x, y, { steps: 28 });
     this.mouse = { x, y };
   }
@@ -180,22 +150,27 @@ class Director {
   }
 }
 
-type Timing = { row: number; caption: string | null; target: number; actual: number };
+type Timing = { row: number; target: number; actual: number };
+type UrlMark = { at: number; url: string };
 
-async function recordPass(captions: boolean): Promise<{ video: string; t0: number; timing: Timing[]; duration: number }> {
+async function recordPass(): Promise<{ video: string; t0: number; timing: Timing[]; urls: UrlMark[]; duration: number }> {
   fs.mkdirSync(path.join(OUT, "raw"), { recursive: true });
   fs.mkdirSync(SHOTS, { recursive: true });
-  const shots = !captions;
+  const shots = true;
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({
-    viewport: { width: 1920, height: 1080 },
+    viewport: { width: VW, height: VH },
     deviceScaleFactor: 1,
-    recordVideo: { dir: path.join(OUT, "raw"), size: { width: 1920, height: 1080 } },
+    recordVideo: { dir: path.join(OUT, "raw"), size: { width: VW, height: VH } },
   });
   await context.addInitScript(CURSOR_SCRIPT);
   const page = await context.newPage();
   const videoStart = Date.now();
-  const d = new Director(page, captions);
+  const d = new Director(page);
+  const urls: UrlMark[] = [];
+  page.on("framenavigated", (f) => {
+    if (f === page.mainFrame()) urls.push({ at: (Date.now() - videoStart) / 1000, url: f.url() });
+  });
   const shot = async (name: string) => {
     if (shots) await page.screenshot({ path: path.join(SHOTS, name) });
   };
@@ -206,20 +181,21 @@ async function recordPass(captions: boolean): Promise<{ video: string; t0: numbe
   const gengar = cards.find((c) => c.name === "Mega Gengar ex")!;
   const emolga = cards.find((c) => c.name === "Emolga")!;
 
+  // Off camera: warm every route once.
+  for (const r of ["/scan", "/watch", "/tickets", "/sim", "/store", `/store/${emolga.handle}`]) await d.goto(r);
   await d.goto("/");
   await page.mouse.move(700, 540);
-  await d.setCaption("Scan to list");
   await page.waitForTimeout(300);
   const t0 = (Date.now() - videoStart) / 1000;
   const timing: Timing[] = [];
   const mark = (row: number, target: number) =>
-    timing.push({ row, caption: d.caption, target, actual: Math.round(((Date.now() - videoStart) / 1000 - t0) * 10) / 10 });
+    timing.push({ row, target, actual: Math.round(((Date.now() - videoStart) / 1000 - t0) * 10) / 10 });
 
   // Row 0: inventory
   mark(0, 0);
   await shot("01-inventory.png");
   await d.hold(2100);
-  await d.glideClick(page.getByRole("link", { name: "Scan", exact: true }));
+  await d.glideClick(page.getByRole("link", { name: "Scan to list" }));
   await page.waitForURL("**/scan");
   await d.afterNav();
 
@@ -250,7 +226,6 @@ async function recordPass(captions: boolean): Promise<{ video: string; t0: numbe
   await d.hold(1300);
 
   // Row 2: storefront
-  await d.setCaption("Availability guard");
   mark(2, 22);
   await d.glideClick(page.getByRole("link", { name: "View on online store" }));
   await page.waitForURL("**/store/**");
@@ -295,11 +270,14 @@ async function recordPass(captions: boolean): Promise<{ video: string; t0: numbe
   await d.hold(700);
 
   // Row 5: price watch
-  await d.setCaption("Price watch");
   mark(5, 46);
   await d.goto("/watch");
   const row = page.locator(`[data-sku="${emolga.sku}"]`);
   await d.hold(200);
+  if (!(await row.isVisible())) {
+    await d.glideClick(page.getByRole("tab", { name: /^Aging/ }));
+    await d.hold(700);
+  }
   await d.smoothScrollTo(row, "center");
   const needsManager = (await row.getByText("Manager approval needed").count()) > 0;
   if (needsManager) {
@@ -311,11 +289,10 @@ async function recordPass(captions: boolean): Promise<{ video: string; t0: numbe
   await d.hold(2600);
   await d.glideClick(row.getByRole("button", { name: "Approve price" }));
   await row.getByText(/^Price approved:/).waitFor();
-  await d.glide(row.getByText("Suggested", { exact: true }));
+  await d.glide(row.locator('[data-col="suggested"]'));
   await d.hold(1100);
 
   // Row 6: inventory with the full activity feed
-  await d.setCaption(null);
   mark(6, 56);
   await d.goto("/");
   await d.glide(page.getByRole("heading", { name: "Activity" }));
@@ -328,7 +305,7 @@ async function recordPass(captions: boolean): Promise<{ video: string; t0: numbe
 
   // 02b: separate scan of the Japanese slab, outside the video.
   if (shots) {
-    const ctx2 = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+    const ctx2 = await browser.newContext({ viewport: { width: VW, height: VH } });
     const p2 = await ctx2.newPage();
     await p2.goto(`${BASE}/scan`, { waitUntil: "networkidle" });
     const [ch] = await Promise.all([p2.waitForEvent("filechooser"), p2.getByRole("button", { name: "Choose photo" }).click()]);
@@ -339,47 +316,116 @@ async function recordPass(captions: boolean): Promise<{ video: string; t0: numbe
     await ctx2.close();
   }
   await browser.close();
-  return { video: file, t0, timing, duration };
+  return { video: file, t0, timing, urls, duration };
 }
 
-function encode(raw: string, t0: number, out: string) {
+// ---------- composite ----------
+
+const WIN = { x: 160, y: 114, bar: 36 };
+
+async function renderPng(html: string, out: string, transparent: boolean) {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
+  await p.setContent(html);
+  await p.screenshot({ path: out, omitBackground: transparent });
+  await b.close();
+}
+
+async function buildFramePngs(dir: string, texts: string[]) {
+  const bg = "linear-gradient(180deg, #EEF0F4 0%, #E6F0E9 100%)";
+  await renderPng(`<html><body style="margin:0;width:1920px;height:1080px;background:${bg}"></body></html>`, path.join(dir, "bg.png"), false);
+  const r = 14, vy = WIN.y + WIN.bar, bottom = vy + VH;
+  const corner = (side: "left" | "right") =>
+    `<div style="position:absolute;top:${bottom - r}px;${side}:${side === "left" ? WIN.x : 1920 - WIN.x - VW}px;width:${r}px;height:${r}px;background:radial-gradient(circle at top ${side === "left" ? "right" : "left"}, transparent ${r - 0.5}px, #E6F0E9 ${r}px)"></div>`;
+  const dot = (c: string) => `<span style="width:12px;height:12px;border-radius:50%;background:${c};display:inline-block"></span>`;
+  const html = `<html><body style="margin:0;width:1920px;height:1080px;background:transparent;position:relative;overflow:hidden">
+    <div style="position:absolute;left:${WIN.x}px;top:${WIN.y}px;width:${VW}px;height:${VH + WIN.bar}px;border-radius:${r}px;box-shadow:0 24px 60px rgba(16,24,40,.16),0 4px 14px rgba(16,24,40,.08),0 0 0 1px rgba(16,24,40,.08)"></div>
+    <div style="position:absolute;left:${WIN.x}px;top:${WIN.y}px;width:${VW}px;height:${WIN.bar}px;background:#FFFFFF;border-radius:${r}px ${r}px 0 0;border-bottom:1px solid #E5E7EB;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding-left:16px">
+      ${dot("#D1D5DB")}${dot("#D1D5DB")}${dot("#D1D5DB")}
+      <div style="position:absolute;left:50%;top:6px;transform:translateX(-50%);width:560px;height:24px;border-radius:8px;background:#F3F4F6;font:500 13.5px Inter,system-ui,sans-serif;color:#4B5563;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">__URL__</div>
+    </div>
+    ${corner("left")}${corner("right")}
+  </body></html>`;
+  for (let i = 0; i < texts.length; i++) {
+    const safe = texts[i].replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    await renderPng(html.replace("__URL__", safe), path.join(dir, `frame-${i}.png`), true);
+  }
+}
+
+function displayUrl(u: string): string {
+  const url = new URL(u);
+  if (url.hostname === "localhost") return `singlesdesk.app${url.pathname === "/" ? "" : url.pathname}`;
+  return `${url.hostname}${url.pathname}`;
+}
+
+function urlSegments(t0: number, duration: number, urls: UrlMark[]) {
+  const segs: { a: number; b: number; text: string }[] = [];
+  const marks = urls.map((m) => ({ t: Math.max(0, m.at - t0), text: displayUrl(m.url) }));
+  for (let i = 0; i < marks.length; i++) {
+    const a = marks[i].t, b = i + 1 < marks.length ? marks[i + 1].t : duration + 5;
+    if (b - a <= 0.01) continue;
+    const prev = segs[segs.length - 1];
+    if (prev && prev.text === marks[i].text) prev.b = b;
+    else segs.push({ a, b, text: marks[i].text });
+  }
+  return segs;
+}
+
+// The installed ffmpeg has no drawtext (no freetype), so the URL text is baked into
+// one frame PNG per segment and switched with timed overlays.
+async function composite(raw: string, t0: number, duration: number, urls: UrlMark[], out: string, dir: string) {
+  const segs = urlSegments(t0, duration, urls);
+  await buildFramePngs(dir, segs.map((s) => s.text));
+  const inputs: string[] = ["-loop", "1", "-framerate", "30", "-i", path.join(dir, "bg.png"), "-ss", t0.toFixed(2), "-i", raw];
+  segs.forEach((_, i) => inputs.push("-loop", "1", "-framerate", "30", "-i", path.join(dir, `frame-${i}.png`)));
+  const filters: string[] = [`[0:v][1:v]overlay=${WIN.x}:${WIN.y + WIN.bar}:shortest=1[a]`];
+  let last = "a";
+  segs.forEach((s, i) => {
+    const next = `f${i}`;
+    const a = i === 0 ? 0 : s.a, b = i === segs.length - 1 ? duration + 5 : s.b;
+    filters.push(`[${last}][${i + 2}:v]overlay=0:0:shortest=1:enable='between(t,${a.toFixed(2)},${b.toFixed(2)})'[${next}]`);
+    last = next;
+  });
   run(ffmpegBin(), [
-    "-y", "-loglevel", "error", "-ss", t0.toFixed(2), "-i", raw, "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
-    "-pix_fmt", "yuv420p", "-r", "30", "-movflags", "+faststart", "-an", out,
+    "-y", "-loglevel", "error", ...inputs,
+    "-filter_complex", filters.join(";"), "-map", `[${last}]`,
+    "-t", duration.toFixed(2), "-r", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", out,
   ]);
+  return segs;
+}
+
+async function finish(rec: { video: string; t0: number; duration: number; timing: Timing[]; urls: UrlMark[] }) {
+  const out = "singles-desk-demo.mp4";
+  const work = path.join(OUT, "composite");
+  fs.mkdirSync(work, { recursive: true });
+  const segs = await composite(rec.video, rec.t0, rec.duration, rec.urls, path.join(OUT, out), work);
+  const timing = { [out]: { duration_seconds: Math.round(rec.duration * 10) / 10, rows: rec.timing, urls: segs } };
+  fs.writeFileSync(path.join(OUT, "timing.json"), JSON.stringify(timing, null, 2) + "\n");
+  run(ffmpegBin(), ["-y", "-loglevel", "error", "-ss", "1", "-i", path.join(OUT, out), "-frames:v", "1", path.join(OUT, "poster.png")]);
+  console.log(JSON.stringify(timing, null, 2));
 }
 
 async function main() {
   fs.mkdirSync(OUT, { recursive: true });
+  const recFile = path.join(OUT, "composite", "recording.json");
+  if (args.includes("--composite-only")) return finish(JSON.parse(fs.readFileSync(recFile, "utf8")));
   if (!args.includes("--skip-build")) run("npm", ["run", "build"]);
-  const passes: { captions: boolean; out: string }[] = [
-    { captions: false, out: "singles-desk-demo.mp4" },
-    { captions: true, out: "singles-desk-demo-captions.mp4" },
-  ].filter((p) => !only || (only === "captions") === p.captions);
-
-  const timingAll: Record<string, unknown> = {};
-  for (const pass of passes) {
-    run("npm", ["run", "db:reset"]);
-    run("npm", ["run", "seed"]);
-    run("npm", ["run", "prewarm"]);
-    const server = await startServer();
-    try {
-      const r = await recordPass(pass.captions);
-      encode(r.video, r.t0, path.join(OUT, pass.out));
-      timingAll[pass.out] = { duration_seconds: Math.round(r.duration * 10) / 10, rows: r.timing };
-      console.log(`${pass.out}: ${r.duration.toFixed(1)} s`);
-      if (!pass.captions) {
-        run(ffmpegBin(), ["-y", "-loglevel", "error", "-i", path.join(OUT, pass.out), "-frames:v", "1", path.join(OUT, "poster.png")]);
-      }
-    } finally {
-      stopServer(server);
-      await new Promise((r) => setTimeout(r, 1500));
-    }
+  const legacy = path.join(OUT, "singles-desk-demo-captions.mp4");
+  if (fs.existsSync(legacy)) fs.rmSync(legacy);
+  run("npm", ["run", "db:reset"]);
+  run("npm", ["run", "seed"]);
+  run("npm", ["run", "prewarm"]);
+  if (process.env.SHOPIFY_MODE === "live") run("npm", ["run", "shopify:setup"]);
+  const server = await startServer();
+  let rec;
+  try {
+    rec = await recordPass();
+  } finally {
+    stopServer(server);
   }
-  const timingFile = path.join(OUT, "timing.json");
-  const prev = fs.existsSync(timingFile) ? JSON.parse(fs.readFileSync(timingFile, "utf8")) : {};
-  fs.writeFileSync(timingFile, JSON.stringify({ ...prev, ...timingAll }, null, 2) + "\n");
-  console.log(JSON.stringify(timingAll, null, 2));
+  fs.mkdirSync(path.dirname(recFile), { recursive: true });
+  fs.writeFileSync(recFile, JSON.stringify(rec, null, 2));
+  await finish(rec);
 }
 
 main().catch((err) => {
