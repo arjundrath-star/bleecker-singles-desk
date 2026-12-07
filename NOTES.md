@@ -100,3 +100,9 @@ Decisions:
 - **URL pill timing.** The Shopify storefront's `load` event fires about 0.8 s after first paint, so the pill lagged. The recorder now times full-page navigations to `domcontentloaded`. For this pass the saved `demo/out/composite/recording.json` marks were moved to the observed paint times and re-composited with `--composite-only`, then cut. Every switch was checked frame by frame.
 - `setup.ts` still prints "could not enable local pickup" (no `write_shipping`); expected, since pickup is on in admin.
 - The sticky sidebar was broken by `overflow-x: hidden` on the shell (it made the shell a scroll container); now `overflow-x: clip`.
+
+## Page-only crop (Arjun, 2026-12-07)
+
+- The video sits inside a slide, so it is now the page and nothing else. The browser frame, URL pill and gradient backdrop are gone. The 1600x900 page recording is scaled 1.2x to fill 1920x1080. This overrides REDESIGN.md section 6's browser frame.
+- Same take, same cut, same timing: 1768 frames, 58.9 s. Checked against the framed version's page area frame by frame (avg PSNR 42.6 dB, the remaining difference is re-encode and scale). Only frame 0 differs: the framed video showed one frame of backdrop before first paint, the new one clones frame 1 so it opens on the page.
+- The jump cut now lives in the recorder: `recording.json` takes `cut: [start, end]` and `--composite-only` applies it. The frame PNG code is deleted. The framed version is not reproducible from the repo anymore; a copy was kept outside it.

@@ -364,37 +364,11 @@ async function recordPass(): Promise<{ video: string; t0: number; timing: Timing
 
 // ---------- composite ----------
 
-const WIN = { x: 160, y: 114, bar: 36 };
-
-async function renderPng(html: string, out: string, transparent: boolean) {
-  const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
-  await p.setContent(html);
-  await p.screenshot({ path: out, omitBackground: transparent });
-  await b.close();
-}
-
-async function buildFramePngs(dir: string, texts: string[]) {
-  const bg = "linear-gradient(180deg, #EEF0F4 0%, #E6F0E9 100%)";
-  await renderPng(`<html><body style="margin:0;width:1920px;height:1080px;background:${bg}"></body></html>`, path.join(dir, "bg.png"), false);
-  const r = 14, vy = WIN.y + WIN.bar, bottom = vy + VH;
-  const corner = (side: "left" | "right") =>
-    `<div style="position:absolute;top:${bottom - r}px;${side}:${side === "left" ? WIN.x : 1920 - WIN.x - VW}px;width:${r}px;height:${r}px;background:radial-gradient(circle at top ${side === "left" ? "right" : "left"}, transparent ${r - 0.5}px, #E6F0E9 ${r}px)"></div>`;
-  const dot = (c: string) => `<span style="width:12px;height:12px;border-radius:50%;background:${c};display:inline-block"></span>`;
-  const html = `<html><body style="margin:0;width:1920px;height:1080px;background:transparent;position:relative;overflow:hidden">
-    <div style="position:absolute;left:${WIN.x}px;top:${WIN.y}px;width:${VW}px;height:${VH + WIN.bar}px;border-radius:${r}px;box-shadow:0 24px 60px rgba(16,24,40,.16),0 4px 14px rgba(16,24,40,.08),0 0 0 1px rgba(16,24,40,.08)"></div>
-    <div style="position:absolute;left:${WIN.x}px;top:${WIN.y}px;width:${VW}px;height:${WIN.bar}px;background:#FFFFFF;border-radius:${r}px ${r}px 0 0;border-bottom:1px solid #E5E7EB;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding-left:16px">
-      ${dot("#D1D5DB")}${dot("#D1D5DB")}${dot("#D1D5DB")}
-      <div style="position:absolute;left:50%;top:6px;transform:translateX(-50%);width:560px;height:24px;border-radius:8px;background:#F3F4F6;font:500 13.5px Inter,system-ui,sans-serif;color:#4B5563;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">__URL__</div>
-    </div>
-    ${corner("left")}${corner("right")}
-  </body></html>`;
-  for (let i = 0; i < texts.length; i++) {
-    const safe = texts[i].replace(/&/g, "&amp;").replace(/</g, "&lt;");
-    await renderPng(html.replace("__URL__", safe), path.join(dir, `frame-${i}.png`), true);
-  }
-}
-
+// The video is the page and nothing else: the 1600x900 recording scaled to 1920x1080, with no
+// browser frame or backdrop, because it sits inside a slide. A white 30 fps base keeps frame
+// timing identical to the earlier framed composite. Frame 0 is cloned from frame 1 so the
+// video opens on the page instead of the blank before first paint. `cut` drops one span of
+// seconds (used for the wait while Shopify's storefront catches up to a sale).
 function displayUrl(u: string): string {
   const url = new URL(u);
   if (url.hostname === "localhost") return `singlesdesk.app${url.pathname === "/" ? "" : url.pathname}`;
@@ -414,35 +388,26 @@ function urlSegments(t0: number, duration: number, urls: UrlMark[]) {
   return segs;
 }
 
-// The installed ffmpeg has no drawtext (no freetype), so the URL text is baked into
-// one frame PNG per segment and switched with timed overlays.
-async function composite(raw: string, t0: number, duration: number, urls: UrlMark[], out: string, dir: string) {
+async function composite(raw: string, t0: number, duration: number, urls: UrlMark[], out: string, cut?: [number, number]) {
   const segs = urlSegments(t0, duration, urls);
-  await buildFramePngs(dir, segs.map((s) => s.text));
-  const inputs: string[] = ["-loop", "1", "-framerate", "30", "-i", path.join(dir, "bg.png"), "-ss", t0.toFixed(2), "-i", raw];
-  segs.forEach((_, i) => inputs.push("-loop", "1", "-framerate", "30", "-i", path.join(dir, `frame-${i}.png`)));
-  const filters: string[] = [`[0:v][1:v]overlay=${WIN.x}:${WIN.y + WIN.bar}:shortest=1[a]`];
-  let last = "a";
-  segs.forEach((s, i) => {
-    const next = `f${i}`;
-    const a = i === 0 ? 0 : s.a, b = i === segs.length - 1 ? duration + 5 : s.b;
-    filters.push(`[${last}][${i + 2}:v]overlay=0:0:shortest=1:enable='between(t,${a.toFixed(2)},${b.toFixed(2)})'[${next}]`);
-    last = next;
-  });
+  const base = `[0:v][1:v]overlay=0:0:shortest=1,trim=end=${duration.toFixed(2)},setpts=PTS-STARTPTS`;
+  const body = cut
+    ? `${base},split[s1][s2];[s1]trim=0:${cut[0]},setpts=PTS-STARTPTS[a];[s2]trim=start=${cut[1]},setpts=PTS-STARTPTS[b];[a][b]concat=n=2:v=1:a=0`
+    : base;
+  const filter = `${body},select='gte(n,1)',setpts=PTS-STARTPTS,tpad=start=1:start_mode=clone,setpts=N/30/TB,scale=1920:1080:flags=lanczos[v]`;
   run(ffmpegBin(), [
-    "-y", "-loglevel", "error", ...inputs,
-    "-filter_complex", filters.join(";"), "-map", `[${last}]`,
-    "-t", duration.toFixed(2), "-r", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", out,
+    "-y", "-loglevel", "error", "-f", "lavfi", "-i", `color=c=white:s=${VW}x${VH}:r=30`, "-ss", t0.toFixed(2), "-i", raw,
+    "-filter_complex", filter, "-map", "[v]",
+    "-r", "30", "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", out,
   ]);
   return segs;
 }
 
-async function finish(rec: { video: string; t0: number; duration: number; timing: Timing[]; urls: UrlMark[] }) {
+async function finish(rec: { video: string; t0: number; duration: number; timing: Timing[]; urls: UrlMark[]; cut?: [number, number] }) {
   const out = "singles-desk-demo.mp4";
-  const work = path.join(OUT, "composite");
-  fs.mkdirSync(work, { recursive: true });
-  const segs = await composite(rec.video, rec.t0, rec.duration, rec.urls, path.join(OUT, out), work);
-  const timing = { [out]: { duration_seconds: Math.round(rec.duration * 10) / 10, rows: rec.timing, urls: segs } };
+  const segs = await composite(rec.video, rec.t0, rec.duration, rec.urls, path.join(OUT, out), rec.cut);
+  const seconds = rec.duration - (rec.cut ? rec.cut[1] - rec.cut[0] : 0);
+  const timing = { [out]: { duration_seconds: Math.round(seconds * 10) / 10, cut: rec.cut ?? null, rows: rec.timing, urls: segs } };
   fs.writeFileSync(path.join(OUT, "timing.json"), JSON.stringify(timing, null, 2) + "\n");
   run(ffmpegBin(), ["-y", "-loglevel", "error", "-ss", "1", "-i", path.join(OUT, out), "-frames:v", "1", path.join(OUT, "poster.png")]);
   console.log(JSON.stringify(timing, null, 2));
