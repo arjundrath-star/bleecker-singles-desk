@@ -1,0 +1,46 @@
+{
+  "note": "Illustrative sample comps, not real eBay data",
+  "center_price": 420,
+  "comps": [
+    {
+      "price": 431,
+      "sold_at": "2026-12-06",
+      "title": "Base Blastoise #2 PSA 8"
+    },
+    {
+      "price": 442,
+      "sold_at": "2026-12-01",
+      "title": "Base Blastoise #2 PSA 8"
+    },
+    {
+      "price": 433,
+      "sold_at": "2026-11-25",
+      "title": "Base Blastoise #2 PSA 8"
+    },
+    {
+      "price": 390,
+      "sold_at": "2026-11-20",
+      "title": "Base Blastoise #2 PSA 8"
+    },
+    {
+      "price": 375,
+      "sold_at": "2026-11-15",
+      "title": "Base Blastoise #2 PSA 8"
+    },
+    {
+      "price": 462,
+      "sold_at": "2026-11-10",
+      "title": "Base Blastoise #2 PSA 8"
+    },
+    {
+      "price": 384,
+      "sold_at": "2026-11-05",
+      "title": "Base Blastoise #2 PSA 8"
+    },
+    {
+      "price": 396,
+      "sold_at": "2026-10-30",
+      "title": "Base Blastoise #2 PSA 8"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "note": "Illustrative sample comps, not real eBay data",
+  "center_price": 1050,
+  "comps": [
+    {
+      "price": 1109,
+      "sold_at": "2026-12-04",
+      "title": "Base Charizard #4 PSA 7"
+    },
+    {
+      "price": 1055,
+      "sold_at": "2026-12-01",
+      "title": "Base Charizard #4 PSA 7"
+    },
+    {
+      "price": 962,
+      "sold_at": "2026-11-26",
+      "title": "Base Charizard #4 PSA 7"
+    },
+    {
+      "price": 1096,
+      "sold_at": "2026-11-23",
+      "title": "Base Charizard #4 PSA 7"
+    },
+    {
+      "price": 943,
+      "sold_at": "2026-11-19",
+      "title": "Base Charizard #4 PSA 7"
+    },
+    {
+      "price": 1147,
+      "sold_at": "2026-11-16",
+      "title": "Base Charizard #4 PSA 7"
+    },
+    {
+      "price": 1076,
+      "sold_at": "2026-11-10",
+      "title": "Base Charizard #4 PSA 7"
+    },
+    {
+      "price": 984,
+      "sold_at": "2026-11-08",
+      "title": "Base Charizard #4 PSA 7"
+    },
+    {
+      "price": 1013,
+      "sold_at": "2026-11-03",
+      "title": "Base Charizard #4 PSA 7"
+    },
+    {
+      "price": 1014,
+      "sold_at": "2026-10-31",
+      "title": "Base Charizard #4 PSA 7"
+    }
+  ]
+}

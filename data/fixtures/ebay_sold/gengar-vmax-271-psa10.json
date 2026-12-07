@@ -1,0 +1,36 @@
+{
+  "note": "Illustrative sample comps, not real eBay data",
+  "center_price": 1900,
+  "comps": [
+    {
+      "price": 2113,
+      "sold_at": "2026-12-04",
+      "title": "Fusion Strike Gengar VMAX #271 PSA 10"
+    },
+    {
+      "price": 2006,
+      "sold_at": "2026-11-27",
+      "title": "Fusion Strike Gengar VMAX #271 PSA 10"
+    },
+    {
+      "price": 2040,
+      "sold_at": "2026-11-20",
+      "title": "Fusion Strike Gengar VMAX #271 PSA 10"
+    },
+    {
+      "price": 1694,
+      "sold_at": "2026-11-15",
+      "title": "Fusion Strike Gengar VMAX #271 PSA 10"
+    },
+    {
+      "price": 1766,
+      "sold_at": "2026-11-08",
+      "title": "Fusion Strike Gengar VMAX #271 PSA 10"
+    },
+    {
+      "price": 1757,
+      "sold_at": "2026-11-01",
+      "title": "Fusion Strike Gengar VMAX #271 PSA 10"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "note": "Illustrative sample comps, not real eBay data",
+  "center_price": 160,
+  "comps": [
+    {
+      "price": 174,
+      "sold_at": "2026-12-04",
+      "title": "2025 Pokemon MEP Black Star Promo Mega Charizard X ex #023 Ultra-Premium Collection PSA 9"
+    },
+    {
+      "price": 141,
+      "sold_at": "2026-12-01",
+      "title": "2025 Pokemon MEP Black Star Promo Mega Charizard X ex #023 Ultra-Premium Collection PSA 9"
+    },
+    {
+      "price": 143,
+      "sold_at": "2026-11-26",
+      "title": "2025 Pokemon MEP Black Star Promo Mega Charizard X ex #023 Ultra-Premium Collection PSA 9"
+    },
+    {
+      "price": 165,
+      "sold_at": "2026-11-21",
+      "title": "2025 Pokemon MEP Black Star Promo Mega Charizard X ex #023 Ultra-Premium Collection PSA 9"
+    },
+    {
+      "price": 160,
+      "sold_at": "2026-11-19",
+      "title": "2025 Pokemon MEP Black Star Promo Mega Charizard X ex #023 Ultra-Premium Collection PSA 9"
+    },
+    {
+      "price": 150,
+      "sold_at": "2026-11-13",
+      "title": "2025 Pokemon MEP Black Star Promo Mega Charizard X ex #023 Ultra-Premium Collection PSA 9"
+    },
+    {
+      "price": 171,
+      "sold_at": "2026-11-09",
+      "title": "2025 Pokemon MEP Black Star Promo Mega Charizard X ex #023 Ultra-Premium Collection PSA 9"
+    },
+    {
+      "price": 171,
+      "sold_at": "2026-11-05",
+      "title": "2025 Pokemon MEP Black Star Promo Mega Charizard X ex #023 Ultra-Premium Collection PSA 9"
+    },
+    {
+      "price": 148,
+      "sold_at": "2026-10-30",
+      "title": "2025 Pokemon MEP Black Star Promo Mega Charizard X ex #023 Ultra-Premium Collection PSA 9"
+    }
+  ]
+}

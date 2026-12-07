@@ -1,0 +1,56 @@
+{
+  "note": "Illustrative sample comps, not real eBay data",
+  "center_price": 2400,
+  "comps": [
+    {
+      "price": 2409,
+      "sold_at": "2026-12-05",
+      "title": "Prismatic Evolutions Umbreon ex #161 PSA 10"
+    },
+    {
+      "price": 2312,
+      "sold_at": "2026-11-30",
+      "title": "Prismatic Evolutions Umbreon ex #161 PSA 10"
+    },
+    {
+      "price": 2501,
+      "sold_at": "2026-11-27",
+      "title": "Prismatic Evolutions Umbreon ex #161 PSA 10"
+    },
+    {
+      "price": 2683,
+      "sold_at": "2026-11-24",
+      "title": "Prismatic Evolutions Umbreon ex #161 PSA 10"
+    },
+    {
+      "price": 2512,
+      "sold_at": "2026-11-18",
+      "title": "Prismatic Evolutions Umbreon ex #161 PSA 10"
+    },
+    {
+      "price": 2668,
+      "sold_at": "2026-11-15",
+      "title": "Prismatic Evolutions Umbreon ex #161 PSA 10"
+    },
+    {
+      "price": 2270,
+      "sold_at": "2026-11-11",
+      "title": "Prismatic Evolutions Umbreon ex #161 PSA 10"
+    },
+    {
+      "price": 2416,
+      "sold_at": "2026-11-08",
+      "title": "Prismatic Evolutions Umbreon ex #161 PSA 10"
+    },
+    {
+      "price": 2224,
+      "sold_at": "2026-11-04",
+      "title": "Prismatic Evolutions Umbreon ex #161 PSA 10"
+    },
+    {
+      "price": 2323,
+      "sold_at": "2026-10-29",
+      "title": "Prismatic Evolutions Umbreon ex #161 PSA 10"
+    }
+  ]
+}

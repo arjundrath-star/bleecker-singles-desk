@@ -1,0 +1,46 @@
+{
+  "note": "Illustrative sample comps, not real eBay data",
+  "center_price": 1500,
+  "comps": [
+    {
+      "price": 1647,
+      "sold_at": "2026-12-05",
+      "title": "Paldean Fates Mew ex #232 PSA 10"
+    },
+    {
+      "price": 1557,
+      "sold_at": "2026-12-01",
+      "title": "Paldean Fates Mew ex #232 PSA 10"
+    },
+    {
+      "price": 1679,
+      "sold_at": "2026-11-26",
+      "title": "Paldean Fates Mew ex #232 PSA 10"
+    },
+    {
+      "price": 1628,
+      "sold_at": "2026-11-19",
+      "title": "Paldean Fates Mew ex #232 PSA 10"
+    },
+    {
+      "price": 1330,
+      "sold_at": "2026-11-14",
+      "title": "Paldean Fates Mew ex #232 PSA 10"
+    },
+    {
+      "price": 1516,
+      "sold_at": "2026-11-11",
+      "title": "Paldean Fates Mew ex #232 PSA 10"
+    },
+    {
+      "price": 1600,
+      "sold_at": "2026-11-06",
+      "title": "Paldean Fates Mew ex #232 PSA 10"
+    },
+    {
+      "price": 1588,
+      "sold_at": "2026-11-01",
+      "title": "Paldean Fates Mew ex #232 PSA 10"
+    }
+  ]
+}

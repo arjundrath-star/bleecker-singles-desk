@@ -1,0 +1,116 @@
+{
+  "fetched_at": "2026-12-07T18:57:37.590Z",
+  "source": "api.pokemontcg.io/v2",
+  "data": {
+    "id": "swsh11-186",
+    "name": "Giratina V",
+    "number": "186",
+    "set": {
+      "id": "swsh11",
+      "name": "Lost Origin",
+      "ptcgoCode": "LOR",
+      "series": "Sword & Shield",
+      "printedTotal": 196,
+      "total": 217,
+      "legalities": {
+        "unlimited": "Legal",
+        "standard": "Legal",
+        "expanded": "Legal"
+      },
+      "releaseDate": "2022/09/09",
+      "updatedAt": "2022/09/09 13:45:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/swsh11/symbol.png",
+        "logo": "https://images.pokemontcg.io/swsh11/logo.png"
+      }
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/swsh11/186.png",
+      "large": "https://images.pokemontcg.io/swsh11/186_hires.png"
+    },
+    "tcgplayer": {
+      "updatedAt": "2026/10/15",
+      "prices": {
+        "holofoil": {
+          "market": 851.13,
+          "low": 620,
+          "mid": 972.5,
+          "high": 17570.59,
+          "directLow": 948
+        }
+      },
+      "url": "https://prices.pokemontcg.io/tcgplayer/swsh11-186"
+    },
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic",
+      "V"
+    ],
+    "hp": "220",
+    "types": [
+      "Dragon"
+    ],
+    "rules": [
+      "V rule: When your Pokémon V is Knocked Out, your opponent takes 2 Prize cards."
+    ],
+    "attacks": [
+      {
+        "name": "Abyss Seeking",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "",
+        "text": "Look at the top 4 cards of your deck and put 2 of them into your hand. Put the other cards in the Lost Zone."
+      },
+      {
+        "name": "Shred",
+        "cost": [
+          "Grass",
+          "Psychic",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "160",
+        "text": "This attack's damage isn't affected by any effects on your opponent's Active Pokémon."
+      }
+    ],
+    "retreatCost": [
+      "Colorless",
+      "Colorless"
+    ],
+    "convertedRetreatCost": 2,
+    "artist": "Shinji Kanda",
+    "rarity": "Rare Ultra",
+    "nationalPokedexNumbers": [
+      487
+    ],
+    "legalities": {
+      "unlimited": "Legal",
+      "standard": "Legal",
+      "expanded": "Legal"
+    },
+    "regulationMark": "F",
+    "cardmarket": {
+      "url": "https://prices.pokemontcg.io/cardmarket/swsh11-186",
+      "updatedAt": "2025/11/18",
+      "prices": {
+        "averageSellPrice": 645.76,
+        "lowPrice": 190,
+        "trendPrice": 566.41,
+        "germanProLow": 0,
+        "suggestedPrice": 0,
+        "reverseHoloSell": 0,
+        "reverseHoloLow": 0,
+        "reverseHoloTrend": 0,
+        "lowPriceExPlus": 200,
+        "avg1": 429.5,
+        "avg7": 531,
+        "avg30": 599.82,
+        "reverseHoloAvg1": 0,
+        "reverseHoloAvg7": 0,
+        "reverseHoloAvg30": 0
+      }
+    }
+  }
+}

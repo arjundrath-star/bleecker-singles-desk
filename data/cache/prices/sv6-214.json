@@ -1,0 +1,125 @@
+{
+  "fetched_at": "2026-12-07T18:57:26.175Z",
+  "source": "api.pokemontcg.io/v2",
+  "data": {
+    "id": "sv6-214",
+    "name": "Greninja ex",
+    "number": "214",
+    "set": {
+      "id": "sv6",
+      "name": "Twilight Masquerade",
+      "ptcgoCode": "TWM",
+      "series": "Scarlet & Violet",
+      "printedTotal": 167,
+      "total": 226,
+      "legalities": {
+        "unlimited": "Legal",
+        "standard": "Legal",
+        "expanded": "Legal"
+      },
+      "releaseDate": "2024/05/24",
+      "updatedAt": "2024/05/23 15:00:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/sv6/symbol.png",
+        "logo": "https://images.pokemontcg.io/sv6/logo.png"
+      }
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/sv6/214.png",
+      "large": "https://images.pokemontcg.io/sv6/214_hires.png"
+    },
+    "tcgplayer": {
+      "updatedAt": "2026/10/15",
+      "prices": {
+        "holofoil": {
+          "market": 317.44,
+          "low": 267.47,
+          "mid": 325.24,
+          "high": 1999.98,
+          "directLow": 314.99
+        }
+      },
+      "url": "https://prices.pokemontcg.io/tcgplayer/sv6-214"
+    },
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage 2",
+      "Tera",
+      "ex"
+    ],
+    "hp": "310",
+    "types": [
+      "Fighting"
+    ],
+    "evolvesFrom": "Frogadier",
+    "rules": [
+      "As long as this Pokémon is on your Bench, prevent all damage done to this Pokémon by attacks (both yours and your opponent's).",
+      "Pokémon ex rule: When your Pokémon ex is Knocked Out, your opponent takes 2 Prize cards.",
+      "Tera: As long as this Pokémon is on your Bench, prevent all damage done to this Pokémon by attacks (both yours and your opponent's)."
+    ],
+    "attacks": [
+      {
+        "name": "Shinobi Blade",
+        "cost": [
+          "Water"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "170",
+        "text": "You may search your deck for a card and put it into your hand. Then, shuffle your deck."
+      },
+      {
+        "name": "Mirage Barrage",
+        "cost": [
+          "Water",
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "",
+        "text": "Discard 2 Energy from this Pokémon. This attack does 120 damage to 2 of your opponent's Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Psychic",
+        "value": "×2"
+      }
+    ],
+    "retreatCost": [
+      "Colorless"
+    ],
+    "convertedRetreatCost": 1,
+    "artist": "akagi",
+    "rarity": "Special Illustration Rare",
+    "nationalPokedexNumbers": [
+      658
+    ],
+    "legalities": {
+      "unlimited": "Legal",
+      "standard": "Legal",
+      "expanded": "Legal"
+    },
+    "regulationMark": "H",
+    "cardmarket": {
+      "url": "https://prices.pokemontcg.io/cardmarket/sv6-214",
+      "updatedAt": "2025/11/18",
+      "prices": {
+        "averageSellPrice": 225.79,
+        "lowPrice": 130,
+        "trendPrice": 223.93,
+        "germanProLow": 0,
+        "suggestedPrice": 0,
+        "reverseHoloSell": 0,
+        "reverseHoloLow": 0,
+        "reverseHoloTrend": 0,
+        "lowPriceExPlus": 130,
+        "avg1": 154,
+        "avg7": 229.07,
+        "avg30": 239.33,
+        "reverseHoloAvg1": 0,
+        "reverseHoloAvg7": 0,
+        "reverseHoloAvg30": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #141634;
+  --panel: #1E2150;
+  --line: #34386E;
+  --ink: #F3F4FF;
+  --muted: #A7A9D6;
+  --orange: #FF8A3D;
+  --violet: #7C5CFF;
+  --green: #3DDC97;
+  --amber: #FFC24B;
+  --red: #FF5D6C;
+  --sticker: #282C63;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-orange: var(--orange);
+  --color-violet: var(--violet);
+  --color-green: var(--green);
+  --color-amber: var(--amber);
+  --color-red: var(--red);
+  --font-sans: var(--font-archivo);
+}
+
+html, body { background: var(--bg); color: var(--ink); }
+body {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
+  font-stretch: 100%;
+}
+
+:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+
+.condensed { font-stretch: 75%; font-weight: 800; }
+.page-title { font-size: 34px; font-weight: 700; line-height: 1.2; }
+.big-count { font-size: 40px; font-weight: 800; font-stretch: 75%; line-height: 1.1; }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  border-radius: 6px; padding: 10px 18px; font-weight: 700; font-size: 18px;
+  border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer;
+}
+.btn:hover { border-color: var(--muted); }
+.btn-primary { background: var(--orange); border-color: var(--orange); color: #1a1230; }
+.btn-primary:hover { background: #ff9b57; border-color: #ff9b57; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.field {
+  background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
+  padding: 8px 12px; color: var(--ink); font-size: 18px; width: 100%;
+}
+
+/* Motion is limited to: scan steps appearing, sold-out flash, pull ticket toast. */
+@keyframes step-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.step-in { animation: step-in 260ms ease-out both; }
+@keyframes draw { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
+.callout-line { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: draw 520ms ease-out forwards; }
+@keyframes flash-red { 0%, 60% { background: rgba(255, 93, 108, 0.35); } 100% { background: transparent; } }
+.flash-red { animation: flash-red 1400ms ease-out; }
+@keyframes flash-sold { 0%, 50% { background: rgba(255, 138, 61, 0.28); } 100% { background: transparent; } }
+.flash-sold { animation: flash-sold 1400ms ease-out; }
+@keyframes toast-in { from { transform: translateX(120%); } to { transform: none; } }
+.toast-in { animation: toast-in 320ms ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .step-in, .callout-line, .flash-red, .flash-sold, .toast-in { animation: none !important; stroke-dashoffset: 0 !important; }
+}

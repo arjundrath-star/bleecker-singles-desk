@@ -1,0 +1,36 @@
+{
+  "note": "Illustrative sample comps, not real eBay data",
+  "center_price": 800,
+  "comps": [
+    {
+      "price": 863,
+      "sold_at": "2026-12-05",
+      "title": "Hidden Fates Shiny Vault Charizard-GX #SV49 CGC 9.5"
+    },
+    {
+      "price": 756,
+      "sold_at": "2026-11-30",
+      "title": "Hidden Fates Shiny Vault Charizard-GX #SV49 CGC 9.5"
+    },
+    {
+      "price": 729,
+      "sold_at": "2026-11-23",
+      "title": "Hidden Fates Shiny Vault Charizard-GX #SV49 CGC 9.5"
+    },
+    {
+      "price": 871,
+      "sold_at": "2026-11-16",
+      "title": "Hidden Fates Shiny Vault Charizard-GX #SV49 CGC 9.5"
+    },
+    {
+      "price": 793,
+      "sold_at": "2026-11-07",
+      "title": "Hidden Fates Shiny Vault Charizard-GX #SV49 CGC 9.5"
+    },
+    {
+      "price": 813,
+      "sold_at": "2026-10-31",
+      "title": "Hidden Fates Shiny Vault Charizard-GX #SV49 CGC 9.5"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "note": "Illustrative sample comps, not real eBay data",
+  "center_price": 330,
+  "comps": [
+    {
+      "price": 313,
+      "sold_at": "2026-12-05",
+      "title": "Base Venusaur #15 BGS 8.5"
+    },
+    {
+      "price": 305,
+      "sold_at": "2026-11-29",
+      "title": "Base Venusaur #15 BGS 8.5"
+    },
+    {
+      "price": 353,
+      "sold_at": "2026-11-26",
+      "title": "Base Venusaur #15 BGS 8.5"
+    },
+    {
+      "price": 293,
+      "sold_at": "2026-11-20",
+      "title": "Base Venusaur #15 BGS 8.5"
+    },
+    {
+      "price": 302,
+      "sold_at": "2026-11-16",
+      "title": "Base Venusaur #15 BGS 8.5"
+    },
+    {
+      "price": 321,
+      "sold_at": "2026-11-10",
+      "title": "Base Venusaur #15 BGS 8.5"
+    },
+    {
+      "price": 294,
+      "sold_at": "2026-11-06",
+      "title": "Base Venusaur #15 BGS 8.5"
+    },
+    {
+      "price": 357,
+      "sold_at": "2026-10-30",
+      "title": "Base Venusaur #15 BGS 8.5"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "note": "Illustrative sample comps, not real eBay data",
+  "center_price": 700,
+  "comps": [
+    {
+      "price": 701,
+      "sold_at": "2026-12-04",
+      "title": "Lost Origin Giratina V #186 PSA 9"
+    },
+    {
+      "price": 731,
+      "sold_at": "2026-11-30",
+      "title": "Lost Origin Giratina V #186 PSA 9"
+    },
+    {
+      "price": 788,
+      "sold_at": "2026-11-24",
+      "title": "Lost Origin Giratina V #186 PSA 9"
+    },
+    {
+      "price": 634,
+      "sold_at": "2026-11-18",
+      "title": "Lost Origin Giratina V #186 PSA 9"
+    },
+    {
+      "price": 672,
+      "sold_at": "2026-11-12",
+      "title": "Lost Origin Giratina V #186 PSA 9"
+    },
+    {
+      "price": 710,
+      "sold_at": "2026-11-07",
+      "title": "Lost Origin Giratina V #186 PSA 9"
+    },
+    {
+      "price": 676,
+      "sold_at": "2026-10-31",
+      "title": "Lost Origin Giratina V #186 PSA 9"
+    }
+  ]
+}

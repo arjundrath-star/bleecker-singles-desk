@@ -1,0 +1,109 @@
+{
+  "fetched_at": "2026-12-07T18:57:22.068Z",
+  "source": "api.pokemontcg.io/v2",
+  "data": {
+    "id": "sv8pt5-167",
+    "name": "Eevee ex",
+    "number": "167",
+    "set": {
+      "id": "sv8pt5",
+      "name": "Prismatic Evolutions",
+      "ptcgoCode": "PRE",
+      "series": "Scarlet & Violet",
+      "printedTotal": 131,
+      "total": 180,
+      "legalities": {
+        "unlimited": "Legal",
+        "standard": "Legal",
+        "expanded": "Legal"
+      },
+      "releaseDate": "2025/01/17",
+      "updatedAt": "025/01/16 22:00:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/sv8pt5/symbol.png",
+        "logo": "https://images.pokemontcg.io/sv8pt5/logo.png"
+      }
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/sv8pt5/167.png",
+      "large": "https://images.pokemontcg.io/sv8pt5/167_hires.png"
+    },
+    "tcgplayer": {
+      "updatedAt": "2026/10/15",
+      "prices": {
+        "holofoil": {
+          "market": 166.44,
+          "low": 143.98,
+          "mid": 179.04,
+          "high": 3534.84,
+          "directLow": 192.48
+        }
+      },
+      "url": "https://prices.pokemontcg.io/tcgplayer/sv8pt5-167"
+    },
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic",
+      "Tera",
+      "ex"
+    ],
+    "hp": "200",
+    "types": [
+      "Colorless"
+    ],
+    "evolvesTo": [
+      "Vaporeon",
+      "Jolteon",
+      "Flareon",
+      "Sylveon",
+      "Espeon",
+      "Umbreon",
+      "Leafeon",
+      "Glaceon"
+    ],
+    "rules": [
+      "As long as this Pokémon is on your Bench, prevent all damage done to this Pokémon by attacks (both yours and your opponent's).",
+      "Pokémon ex rule: When your Pokémon ex is Knocked Out, your opponent takes 2 Prize cards."
+    ],
+    "abilities": [
+      {
+        "name": "Rainbow DNA",
+        "text": "This Pokémon can evolve into any Pokémon ex that evolves from Eevee if you play it from your hand onto this Pokémon. (This Pokémon can't evolve during your first turn or the turn you play it.)",
+        "type": "Ability"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Coruscating Quartz",
+        "cost": [
+          "Fire",
+          "Water",
+          "Lightning"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "200",
+        "text": ""
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "retreatCost": [
+      "Colorless"
+    ],
+    "convertedRetreatCost": 1,
+    "rarity": "Special Illustration Rare",
+    "nationalPokedexNumbers": [
+      133
+    ],
+    "legalities": {
+      "unlimited": "Legal",
+      "standard": "Legal",
+      "expanded": "Legal"
+    },
+    "regulationMark": "H"
+  }
+}

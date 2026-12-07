@@ -1,0 +1,82 @@
+{
+  "fetched_at": "2026-12-07T18:57:33.603Z",
+  "source": "api.pokemontcg.io/v2",
+  "data": {
+    "id": "sv5-209",
+    "name": "Bianca's Devotion",
+    "number": "209",
+    "set": {
+      "id": "sv5",
+      "name": "Temporal Forces",
+      "ptcgoCode": "TEF",
+      "series": "Scarlet & Violet",
+      "printedTotal": 162,
+      "total": 218,
+      "legalities": {
+        "unlimited": "Legal",
+        "standard": "Legal",
+        "expanded": "Legal"
+      },
+      "releaseDate": "2024/03/22",
+      "updatedAt": "2024/03/22 15:00:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/sv5/symbol.png",
+        "logo": "https://images.pokemontcg.io/sv5/logo.png"
+      }
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/sv5/209.png",
+      "large": "https://images.pokemontcg.io/sv5/209_hires.png"
+    },
+    "tcgplayer": {
+      "updatedAt": "2026/10/15",
+      "prices": {
+        "holofoil": {
+          "market": 27.94,
+          "low": 23.44,
+          "mid": 28.67,
+          "high": 96.95,
+          "directLow": 28
+        }
+      },
+      "url": "https://prices.pokemontcg.io/tcgplayer/sv5-209"
+    },
+    "supertype": "Trainer",
+    "subtypes": [
+      "Supporter"
+    ],
+    "rules": [
+      "Heal all damage from 1 of your Pokémon that has 30 HP or less remaining.",
+      "You may play only 1 Supporter card during your turn."
+    ],
+    "artist": "Cona Nitanda",
+    "rarity": "Special Illustration Rare",
+    "legalities": {
+      "unlimited": "Legal",
+      "standard": "Legal",
+      "expanded": "Legal"
+    },
+    "regulationMark": "H",
+    "cardmarket": {
+      "url": "https://prices.pokemontcg.io/cardmarket/sv5-209",
+      "updatedAt": "2025/11/18",
+      "prices": {
+        "averageSellPrice": 22.11,
+        "lowPrice": 17,
+        "trendPrice": 22.66,
+        "germanProLow": 0,
+        "suggestedPrice": 0,
+        "reverseHoloSell": 0,
+        "reverseHoloLow": 0,
+        "reverseHoloTrend": 0,
+        "lowPriceExPlus": 17.5,
+        "avg1": 20,
+        "avg7": 26.59,
+        "avg30": 22.9,
+        "reverseHoloAvg1": 0,
+        "reverseHoloAvg7": 0,
+        "reverseHoloAvg30": 0
+      }
+    }
+  }
+}

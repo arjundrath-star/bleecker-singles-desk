@@ -1,0 +1,51 @@
+{
+  "note": "Illustrative sample comps, not real eBay data",
+  "center_price": 1450,
+  "comps": [
+    {
+      "price": 1339,
+      "sold_at": "2026-12-04",
+      "title": "Evolving Skies Rayquaza VMAX #218 BGS 9.5"
+    },
+    {
+      "price": 1491,
+      "sold_at": "2026-12-01",
+      "title": "Evolving Skies Rayquaza VMAX #218 BGS 9.5"
+    },
+    {
+      "price": 1458,
+      "sold_at": "2026-11-25",
+      "title": "Evolving Skies Rayquaza VMAX #218 BGS 9.5"
+    },
+    {
+      "price": 1578,
+      "sold_at": "2026-11-22",
+      "title": "Evolving Skies Rayquaza VMAX #218 BGS 9.5"
+    },
+    {
+      "price": 1378,
+      "sold_at": "2026-11-18",
+      "title": "Evolving Skies Rayquaza VMAX #218 BGS 9.5"
+    },
+    {
+      "price": 1448,
+      "sold_at": "2026-11-13",
+      "title": "Evolving Skies Rayquaza VMAX #218 BGS 9.5"
+    },
+    {
+      "price": 1318,
+      "sold_at": "2026-11-09",
+      "title": "Evolving Skies Rayquaza VMAX #218 BGS 9.5"
+    },
+    {
+      "price": 1469,
+      "sold_at": "2026-11-05",
+      "title": "Evolving Skies Rayquaza VMAX #218 BGS 9.5"
+    },
+    {
+      "price": 1453,
+      "sold_at": "2026-10-31",
+      "title": "Evolving Skies Rayquaza VMAX #218 BGS 9.5"
+    }
+  ]
+}

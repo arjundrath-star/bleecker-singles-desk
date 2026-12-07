@@ -1,0 +1,56 @@
+{
+  "note": "Illustrative sample comps, not real eBay data",
+  "center_price": 3800,
+  "comps": [
+    {
+      "price": 3947,
+      "sold_at": "2026-12-05",
+      "title": "Evolving Skies Umbreon VMAX #215 PSA 10"
+    },
+    {
+      "price": 3703,
+      "sold_at": "2026-12-02",
+      "title": "Evolving Skies Umbreon VMAX #215 PSA 10"
+    },
+    {
+      "price": 3529,
+      "sold_at": "2026-11-28",
+      "title": "Evolving Skies Umbreon VMAX #215 PSA 10"
+    },
+    {
+      "price": 3415,
+      "sold_at": "2026-11-22",
+      "title": "Evolving Skies Umbreon VMAX #215 PSA 10"
+    },
+    {
+      "price": 4217,
+      "sold_at": "2026-11-18",
+      "title": "Evolving Skies Umbreon VMAX #215 PSA 10"
+    },
+    {
+      "price": 3519,
+      "sold_at": "2026-11-16",
+      "title": "Evolving Skies Umbreon VMAX #215 PSA 10"
+    },
+    {
+      "price": 3747,
+      "sold_at": "2026-11-10",
+      "title": "Evolving Skies Umbreon VMAX #215 PSA 10"
+    },
+    {
+      "price": 3255,
+      "sold_at": "2026-11-08",
+      "title": "Evolving Skies Umbreon VMAX #215 PSA 10"
+    },
+    {
+      "price": 4105,
+      "sold_at": "2026-11-04",
+      "title": "Evolving Skies Umbreon VMAX #215 PSA 10"
+    },
+    {
+      "price": 3987,
+      "sold_at": "2026-10-30",
+      "title": "Evolving Skies Umbreon VMAX #215 PSA 10"
+    }
+  ]
+}

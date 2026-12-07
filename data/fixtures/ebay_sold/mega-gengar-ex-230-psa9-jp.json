@@ -1,0 +1,36 @@
+{
+  "note": "Illustrative sample comps, not real eBay data",
+  "center_price": 200,
+  "comps": [
+    {
+      "price": 190,
+      "sold_at": "2026-12-06",
+      "title": "2025 Pokemon Japanese M2a Mega Gengar ex 230/193 Mega Attack Rare PSA 9"
+    },
+    {
+      "price": 209,
+      "sold_at": "2026-11-28",
+      "title": "2025 Pokemon Japanese M2a Mega Gengar ex 230/193 Mega Attack Rare PSA 9"
+    },
+    {
+      "price": 219,
+      "sold_at": "2026-11-22",
+      "title": "2025 Pokemon Japanese M2a Mega Gengar ex 230/193 Mega Attack Rare PSA 9"
+    },
+    {
+      "price": 186,
+      "sold_at": "2026-11-15",
+      "title": "2025 Pokemon Japanese M2a Mega Gengar ex 230/193 Mega Attack Rare PSA 9"
+    },
+    {
+      "price": 200,
+      "sold_at": "2026-11-08",
+      "title": "2025 Pokemon Japanese M2a Mega Gengar ex 230/193 Mega Attack Rare PSA 9"
+    },
+    {
+      "price": 203,
+      "sold_at": "2026-11-01",
+      "title": "2025 Pokemon Japanese M2a Mega Gengar ex 230/193 Mega Attack Rare PSA 9"
+    }
+  ]
+}

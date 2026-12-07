@@ -1,0 +1,56 @@
+{
+  "note": "Illustrative sample comps, not real eBay data",
+  "center_price": 600,
+  "comps": [
+    {
+      "price": 664,
+      "sold_at": "2026-12-06",
+      "title": "Neo Genesis Lugia #9 PSA 8"
+    },
+    {
+      "price": 682,
+      "sold_at": "2026-12-02",
+      "title": "Neo Genesis Lugia #9 PSA 8"
+    },
+    {
+      "price": 631,
+      "sold_at": "2026-11-28",
+      "title": "Neo Genesis Lugia #9 PSA 8"
+    },
+    {
+      "price": 601,
+      "sold_at": "2026-11-22",
+      "title": "Neo Genesis Lugia #9 PSA 8"
+    },
+    {
+      "price": 555,
+      "sold_at": "2026-11-18",
+      "title": "Neo Genesis Lugia #9 PSA 8"
+    },
+    {
+      "price": 622,
+      "sold_at": "2026-11-16",
+      "title": "Neo Genesis Lugia #9 PSA 8"
+    },
+    {
+      "price": 532,
+      "sold_at": "2026-11-11",
+      "title": "Neo Genesis Lugia #9 PSA 8"
+    },
+    {
+      "price": 528,
+      "sold_at": "2026-11-07",
+      "title": "Neo Genesis Lugia #9 PSA 8"
+    },
+    {
+      "price": 611,
+      "sold_at": "2026-11-04",
+      "title": "Neo Genesis Lugia #9 PSA 8"
+    },
+    {
+      "price": 613,
+      "sold_at": "2026-10-30",
+      "title": "Neo Genesis Lugia #9 PSA 8"
+    }
+  ]
+}

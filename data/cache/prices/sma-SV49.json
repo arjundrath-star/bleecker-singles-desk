@@ -1,0 +1,134 @@
+{
+  "fetched_at": "2026-12-07T18:57:59.064Z",
+  "source": "api.pokemontcg.io/v2",
+  "data": {
+    "id": "sma-SV49",
+    "name": "Charizard-GX",
+    "number": "SV49",
+    "set": {
+      "id": "sma",
+      "name": "Hidden Fates Shiny Vault",
+      "series": "Sun & Moon",
+      "printedTotal": 94,
+      "total": 94,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "releaseDate": "2019/08/23",
+      "updatedAt": "2021/09/01 05:37:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/sma/symbol.png",
+        "logo": "https://images.pokemontcg.io/sma/logo.png"
+      }
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/sma/SV49.png",
+      "large": "https://images.pokemontcg.io/sma/SV49_hires.png"
+    },
+    "tcgplayer": {
+      "updatedAt": "2026/10/15",
+      "prices": {
+        "holofoil": {
+          "market": 768.1,
+          "low": 700,
+          "mid": 830,
+          "high": 960.13,
+          "directLow": 879.98
+        }
+      },
+      "url": "https://prices.pokemontcg.io/tcgplayer/sma-SV49"
+    },
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage 2",
+      "GX"
+    ],
+    "hp": "250",
+    "types": [
+      "Fire"
+    ],
+    "evolvesFrom": "Charmeleon",
+    "rules": [
+      "Pokémon-GX rule: When your Pokémon-GX is Knocked Out, your opponent takes 2 Prize cards."
+    ],
+    "attacks": [
+      {
+        "name": "Wing Attack",
+        "cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "70",
+        "text": ""
+      },
+      {
+        "name": "Crimson Storm",
+        "cost": [
+          "Fire",
+          "Fire",
+          "Fire",
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 5,
+        "damage": "300",
+        "text": "Discard 3 Fire Energy from this Pokémon."
+      },
+      {
+        "name": "Raging Out-GX",
+        "cost": [
+          "Fire",
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "",
+        "text": "Discard the top 10 cards of your opponent's deck. (You can't use more than 1 GX attack in a game.)"
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Water",
+        "value": "×2"
+      }
+    ],
+    "retreatCost": [
+      "Colorless",
+      "Colorless"
+    ],
+    "convertedRetreatCost": 2,
+    "artist": "5ban Graphics",
+    "rarity": "Rare Shiny GX",
+    "nationalPokedexNumbers": [
+      6
+    ],
+    "legalities": {
+      "unlimited": "Legal",
+      "expanded": "Legal"
+    },
+    "cardmarket": {
+      "url": "https://prices.pokemontcg.io/cardmarket/sma-SV49",
+      "updatedAt": "2026/02/04",
+      "prices": {
+        "averageSellPrice": 471.8,
+        "lowPrice": 245,
+        "trendPrice": 528.86,
+        "germanProLow": 0,
+        "suggestedPrice": 0,
+        "reverseHoloSell": 0,
+        "reverseHoloLow": 0,
+        "reverseHoloTrend": 570.11,
+        "lowPriceExPlus": 374.99,
+        "avg1": 800,
+        "avg7": 529.86,
+        "avg30": 544.46,
+        "reverseHoloAvg1": 500,
+        "reverseHoloAvg7": 582.77,
+        "reverseHoloAvg30": 546.75
+      }
+    }
+  }
+}

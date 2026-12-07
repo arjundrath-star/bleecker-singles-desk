@@ -1,0 +1,120 @@
+{
+  "fetched_at": "2026-12-07T18:57:14.260Z",
+  "source": "api.pokemontcg.io/v2",
+  "data": {
+    "id": "sv3pt5-173",
+    "name": "Pikachu",
+    "number": "173",
+    "set": {
+      "id": "sv3pt5",
+      "name": "151",
+      "series": "Scarlet & Violet",
+      "printedTotal": 165,
+      "total": 207,
+      "legalities": {
+        "unlimited": "Legal",
+        "standard": "Legal",
+        "expanded": "Legal"
+      },
+      "releaseDate": "2023/09/22",
+      "updatedAt": "2023/09/22 15:00:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/sv3pt5/symbol.png",
+        "logo": "https://images.pokemontcg.io/sv3pt5/logo.png"
+      }
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/sv3pt5/173.png",
+      "large": "https://images.pokemontcg.io/sv3pt5/173_hires.png"
+    },
+    "tcgplayer": {
+      "updatedAt": "2026/10/15",
+      "prices": {
+        "holofoil": {
+          "market": 66.17,
+          "low": 61.18,
+          "mid": 76,
+          "high": 10000,
+          "directLow": 69.67
+        }
+      },
+      "url": "https://prices.pokemontcg.io/tcgplayer/sv3pt5-173"
+    },
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "60",
+    "types": [
+      "Lightning"
+    ],
+    "evolvesTo": [
+      "Raichu"
+    ],
+    "attacks": [
+      {
+        "name": "Charge",
+        "cost": [
+          "Lightning"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "",
+        "text": "Search your deck for a Basic Lightning Energy card and attach it to this Pokémon. Then, shuffle your deck."
+      },
+      {
+        "name": "Pika Punch",
+        "cost": [
+          "Lightning",
+          "Lightning",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "50",
+        "text": ""
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "retreatCost": [
+      "Colorless"
+    ],
+    "convertedRetreatCost": 1,
+    "artist": "Hiroyuki Yamamoto",
+    "rarity": "Illustration Rare",
+    "flavorText": "When it is angered, it immediately discharges the energy stored in the pouches in its cheeks.",
+    "nationalPokedexNumbers": [
+      25
+    ],
+    "legalities": {
+      "unlimited": "Legal",
+      "standard": "Legal",
+      "expanded": "Legal"
+    },
+    "regulationMark": "G",
+    "cardmarket": {
+      "url": "https://prices.pokemontcg.io/cardmarket/sv3pt5-173",
+      "updatedAt": "2025/11/21",
+      "prices": {
+        "averageSellPrice": 53.96,
+        "lowPrice": 20,
+        "trendPrice": 44.73,
+        "germanProLow": 0,
+        "suggestedPrice": 0,
+        "reverseHoloSell": 0,
+        "reverseHoloLow": 0,
+        "reverseHoloTrend": 0,
+        "lowPriceExPlus": 29.99,
+        "avg1": 52.96,
+        "avg7": 44.13,
+        "avg30": 45.48,
+        "reverseHoloAvg1": 0,
+        "reverseHoloAvg7": 0,
+        "reverseHoloAvg30": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "note": "Illustrative sample comps, not real eBay data",
+  "center_price": 260,
+  "comps": [
+    {
+      "price": 249,
+      "sold_at": "2026-12-06",
+      "title": "Shining Fates Shiny Vault Charizard VMAX #SV107 PSA 10"
+    },
+    {
+      "price": 251,
+      "sold_at": "2026-11-27",
+      "title": "Shining Fates Shiny Vault Charizard VMAX #SV107 PSA 10"
+    },
+    {
+      "price": 293,
+      "sold_at": "2026-11-21",
+      "title": "Shining Fates Shiny Vault Charizard VMAX #SV107 PSA 10"
+    },
+    {
+      "price": 269,
+      "sold_at": "2026-11-16",
+      "title": "Shining Fates Shiny Vault Charizard VMAX #SV107 PSA 10"
+    },
+    {
+      "price": 249,
+      "sold_at": "2026-11-09",
+      "title": "Shining Fates Shiny Vault Charizard VMAX #SV107 PSA 10"
+    },
+    {
+      "price": 229,
+      "sold_at": "2026-11-03",
+      "title": "Shining Fates Shiny Vault Charizard VMAX #SV107 PSA 10"
+    }
+  ]
+}
