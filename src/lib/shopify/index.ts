@@ -9,7 +9,15 @@ export function shopifyMode(): "mock" | "live" {
 }
 
 export function getGateway(): ShopifyGateway {
-  if (!g.__sdShopify) g.__sdShopify = shopifyMode() === "live" ? new LiveShopify() : new MockShopify();
+  if (!g.__sdShopify) {
+    if (shopifyMode() === "live") {
+      const live = new LiveShopify();
+      if (process.env.SHOPIFY_POLL !== "0") live.startInventoryPoll();
+      g.__sdShopify = live;
+    } else {
+      g.__sdShopify = new MockShopify();
+    }
+  }
   return g.__sdShopify;
 }
 

@@ -4,7 +4,7 @@ import { money } from "@/lib/ids";
 import type { CardReading } from "@/lib/ports";
 import type { PriceQuote } from "@/lib/prices";
 import type { CardView } from "@/lib/views";
-import PriceSticker from "./PriceSticker";
+import { CheckCircle2, ImageUp } from "lucide-react";
 import ScanCallouts, { type Fields } from "./ScanCallouts";
 import SourceTag from "./SourceTag";
 
@@ -94,146 +94,178 @@ export default function ScanFlow({ defaultStore }: { defaultStore: "WV" | "UWS" 
   const price = scan?.price ?? null;
   const priceCents = Math.round(Number(priceText) * 100) || null;
 
+  const step = phase === "idle" || phase === "reading" ? 1 : phase === "read" ? 2 : 3;
+  const label = { fontSize: 13, fontWeight: 500, color: "#374151" } as const;
+
   return (
-    <div style={{ display: "grid", gap: 22, maxWidth: 1180 }}>
+    <div style={{ display: "grid", gap: 20 }}>
       <input
         ref={fileRef} type="file" accept="image/*" hidden data-testid="photo-input"
         onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ""; }}
       />
 
+      <ol aria-label="Steps" style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 14 }}>
+        {["Photo", "Details", "Price and list"].map((s, i) => {
+          const n = i + 1;
+          const cur = n === step;
+          const done = n < step;
+          return (
+            <li key={s} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              {i > 0 && <span aria-hidden style={{ width: 32, height: 1, background: "var(--border)" }} />}
+              <span style={{ width: 22, height: 22, borderRadius: 999, display: "grid", placeItems: "center", fontSize: 12, fontWeight: 600, background: cur || done ? "var(--accent)" : "#E5E7EB", color: cur || done ? "#fff" : "var(--text-muted)" }}>{n}</span>
+              <span style={{ fontWeight: cur ? 600 : 500, color: cur ? "var(--accent-strong)" : "var(--text-muted)" }} aria-current={cur ? "step" : undefined}>{s}</span>
+            </li>
+          );
+        })}
+      </ol>
+
       {phase === "idle" && (
         <div
-          className="panel"
+          className="card"
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files?.[0]; if (f) onFile(f); }}
-          style={{ height: 420, borderStyle: "dashed", borderWidth: 2, display: "flex", flexDirection: "column", alignItems: "flex-start", justifyContent: "center", padding: "0 56px", gap: 14 }}
+          style={{ height: 420, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12, textAlign: "center", border: "1.5px dashed #D1D5DB" }}
         >
-          <div style={{ fontSize: 26, fontWeight: 700 }}>Photo of a card or slab</div>
-          <div style={{ color: "var(--muted)", maxWidth: 620 }}>
-            Take it straight on, label in frame. Claude reads the label, prices load from the market, and you list it on Shopify with one click.
+          <div style={{ width: 48, height: 48, borderRadius: 12, background: "var(--accent-soft)", color: "var(--accent-strong)", display: "grid", placeItems: "center" }}><ImageUp size={22} strokeWidth={1.75} /></div>
+          <div style={{ fontSize: 18, fontWeight: 600 }}>Photo of a card or slab</div>
+          <div className="muted" style={{ maxWidth: 520, fontSize: 14 }}>
+            Take it straight on with the label in frame. Claude reads the label, prices load from the market, and you list it on Shopify.
           </div>
-          <button type="button" className="btn btn-primary" style={{ fontSize: 20, padding: "12px 26px", marginTop: 8 }} onClick={() => fileRef.current?.click()}>
+          <button type="button" className="btn btn-primary" style={{ marginTop: 6 }} onClick={() => fileRef.current?.click()}>
             Choose photo
           </button>
         </div>
       )}
 
       {phase === "reading" && photoUrl && (
-        <div style={{ display: "flex", gap: 40, alignItems: "flex-start" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photoUrl} alt="Card photo" style={{ width: 390, height: 520, objectFit: "cover", borderRadius: 10, border: "1px solid var(--line)" }} />
-          <div className="step-in" style={{ paddingTop: 40 }}>
-            <div style={{ fontSize: 26, fontWeight: 700 }}>Reading label</div>
-            <div style={{ color: "var(--muted)", marginTop: 6 }}>Claude Haiku is reading the name, number, grade and cert.</div>
-          </div>
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 5fr) minmax(0, 6fr)", gap: 20 }}>
+          <section className="card" style={{ padding: 20 }}>
+            <h2 className="card-title" style={{ marginBottom: 12 }}>Photo</h2>
+            <div style={{ background: "#0B0F19", borderRadius: 12, height: 460, display: "grid", placeItems: "center", overflow: "hidden" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photoUrl} alt="Card photo" style={{ height: 436, maxWidth: "100%", objectFit: "contain" }} />
+            </div>
+          </section>
+          <section className="card step-in" style={{ padding: 20 }}>
+            <h2 className="card-title">Card details</h2>
+            <div className="muted" style={{ marginTop: 8, fontSize: 14 }}>Reading the label. Claude Haiku is reading the name, number, grade and cert.</div>
+          </section>
         </div>
       )}
 
       {(phase === "read" || phase === "listing" || phase === "listed") && fields && photoUrl && (
         <>
-          <section className="step-in" aria-label="Reading">
-            <ScanCallouts photoUrl={photoUrl} band={scan?.band ?? null} fields={fields} showLines={!!scan} onChange={setFields} />
-            {scan ? (
-              <div style={{ color: "var(--muted)", marginTop: 14, fontSize: 17 }}>
-                Read by {READER_LABEL[scan.reading.source]}, confidence {scan.reading.confidence.toFixed(2)}.{" "}
-                {scan.catalog ? `Catalog match: ${scan.catalog.setName} ${scan.catalog.number}.` : `No catalog match. ${price?.source === "ebay_sold_sample" ? "Priced from eBay sold comps." : ""}`}
-              </div>
+          <ScanCallouts
+            photoUrl={photoUrl} band={scan?.band ?? null} fields={fields} showLines={!!scan} onChange={setFields}
+            note={scan ? (
+              <p className="muted" style={{ fontSize: 13 }}>
+                Read by {READER_LABEL[scan.reading.source]}. Confidence {scan.reading.confidence.toFixed(2)}. Check the fields before listing.
+                {scan.catalog ? ` Catalog match: ${scan.catalog.setName} ${scan.catalog.number}.` : ""}
+              </p>
             ) : (
-              <div role="alert" style={{ color: "var(--red)", marginTop: 14, fontWeight: 600 }}>{error}</div>
+              <p role="alert" style={{ color: "var(--critical)", fontWeight: 500, fontSize: 14 }}>{error}</p>
             )}
-          </section>
+          />
 
-          <section className="panel step-in" aria-label="Price" data-testid="price-panel" style={{ padding: "22px 26px", animationDelay: "200ms" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 6 }}>
-              <h2 style={{ fontSize: 24, fontWeight: 700 }}>Price</h2>
+          <section className="card step-in" aria-label="Pricing" data-testid="price-panel" style={{ padding: 24, animationDelay: "200ms" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
+              <h2 className="card-title">Pricing</h2>
               {price && <SourceTag kind={price.sourceTag} />}
-              {price && <span style={{ color: "var(--muted)", fontSize: 16 }}>{price.sourceDetail}</span>}
+              {price && <span className="muted" style={{ fontSize: 13 }}>{price.sourceDetail}</span>}
             </div>
-            {price && <p style={{ color: "var(--muted)", fontSize: 17, marginBottom: 12 }}>{price.rule}</p>}
-            {price?.warning && <p role="alert" style={{ color: "var(--amber)", marginBottom: 12 }}>{price.warning}</p>}
-            {!price && <p style={{ color: "var(--muted)", marginBottom: 12 }}>No price data for this card. Enter a price.</p>}
+            {price && <p className="muted" style={{ fontSize: 13, marginBottom: 14 }}>{price.rule}</p>}
+            {price?.warning && <p role="alert" style={{ color: "var(--warning)", marginBottom: 12, fontSize: 14 }}>{price.warning}</p>}
+            {!price && <p className="muted" style={{ marginBottom: 12 }}>No price data for this card. Enter a price.</p>}
 
-            <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 300px", gap: 36, alignItems: "start" }}>
-              <div>
+            <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 320px", gap: 32, alignItems: "start" }}>
+              <div style={{ minWidth: 0 }}>
                 {price?.source === "ebay_sold_sample" && (
-                  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 16 }}>
-                    <thead>
-                      <tr style={{ color: "var(--muted)", textAlign: "left" }}>
-                        <th style={{ fontWeight: 600, padding: "4px 0", width: 120 }}>Sold</th>
-                        <th style={{ fontWeight: 600, padding: "4px 0", width: 100 }}>Price</th>
-                        <th style={{ fontWeight: 600, padding: "4px 0" }}>Listing title</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {price.comps.map((c, i) => (
-                        <tr key={i} style={{ borderTop: "1px solid var(--line)", color: c.used ? "var(--ink)" : "var(--muted)" }}>
-                          <td style={{ padding: "5px 0" }}>{new Date(c.sold_at + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric" })}</td>
-                          <td className="condensed" style={{ padding: "5px 0", fontSize: 18, textDecoration: c.used ? undefined : "line-through" }}>{money(Math.round(c.price * 100))}</td>
-                          <td style={{ padding: "5px 0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: 520 }}>{c.title}</td>
+                  <div style={{ border: "1px solid var(--border)", borderRadius: 12, overflow: "hidden" }}>
+                    <table className="data-table" style={{ tableLayout: "fixed" }}>
+                      <thead>
+                        <tr>
+                          <th style={{ width: 90 }}>Sold</th>
+                          <th className="right" style={{ width: 100 }}>Price</th>
+                          <th>Listing title</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {price.comps.map((c, i) => (
+                          <tr key={i} style={{ color: c.used ? "var(--text)" : "var(--text-muted)" }}>
+                            <td style={{ height: 40 }}>{new Date(c.sold_at + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric" })}</td>
+                            <td className="right num" style={{ height: 40, textDecoration: c.used ? undefined : "line-through" }}>{money(Math.round(c.price * 100))}</td>
+                            <td style={{ height: 40, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }} title={c.title}>{c.title}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 )}
                 {price?.source === "tcgplayer_market" && price.market != null && (
                   <div style={{ display: "flex", gap: 28, alignItems: "baseline" }}>
                     <div>
-                      <div style={{ color: "var(--muted)", fontSize: 15 }}>TCGplayer market</div>
-                      <div className="condensed" style={{ fontSize: 36 }}>${price.market.toFixed(2)}</div>
+                      <div className="muted" style={{ fontSize: 13 }}>TCGplayer market</div>
+                      <div className="big-count">${price.market.toFixed(2)}</div>
                     </div>
                     {price.marketFetchedAt && (
-                      <div style={{ color: "var(--muted)", fontSize: 16 }}>
+                      <div className="muted" style={{ fontSize: 13 }}>
                         Fetched {new Date(price.marketFetchedAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" })}
                       </div>
                     )}
                   </div>
                 )}
                 {price?.source === "ebay_sold_sample" && price.comps.some((c) => !c.used) && (
-                  <p style={{ color: "var(--muted)", fontSize: 15, marginTop: 6 }}>Struck through: outside the date window or an outlier, not used.</p>
+                  <p className="muted" style={{ fontSize: 12.5, marginTop: 8 }}>Struck through: outside the date window or an outlier, not used.</p>
                 )}
-                {price?.explanation && <p style={{ marginTop: 14, fontSize: 19, fontWeight: 600 }}>{price.explanation}</p>}
               </div>
-              <div>
-                <div style={{ color: "var(--muted)", fontSize: 15, marginBottom: 6 }}>Suggested price</div>
-                {priceCents ? <PriceSticker cents={priceCents} size="xl" /> : null}
-                <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 12, color: "var(--muted)", fontSize: 16 }}>
-                  Edit $
-                  <input className="field condensed" style={{ width: 130, fontSize: 22 }} inputMode="decimal" value={priceText} onChange={(e) => setPriceText(e.target.value.replace(/[^0-9.]/g, ""))} aria-label="Price in dollars" />
+              <div style={{ background: "var(--surface-muted)", border: "1px solid var(--border)", borderRadius: 12, padding: 20 }}>
+                <div style={label}>Suggested price</div>
+                <div className="big-count" style={{ marginTop: 4 }}>{priceCents ? money(priceCents) : "No price"}</div>
+                {price?.explanation && <p style={{ marginTop: 8, fontSize: 13.5, color: "#374151" }}>{price.explanation}</p>}
+                <label style={{ display: "grid", gap: 6, marginTop: 14, ...label }}>
+                  List price ($)
+                  <input className="field num" inputMode="decimal" value={priceText} onChange={(e) => setPriceText(e.target.value.replace(/[^0-9.]/g, ""))} aria-label="Price in dollars" />
                 </label>
               </div>
             </div>
           </section>
 
           {phase !== "listed" ? (
-            <section className="panel step-in" aria-label="List" style={{ padding: "22px 26px", display: "flex", gap: 24, alignItems: "flex-end", animationDelay: "320ms" }}>
-              <label style={{ display: "grid", gap: 4, color: "var(--muted)", fontSize: 15 }}>
+            <section
+              className="card step-in" aria-label="List"
+              style={{ position: "sticky", bottom: 16, zIndex: 5, padding: "16px 20px", display: "flex", gap: 16, alignItems: "flex-end", boxShadow: "var(--shadow-pop)", animationDelay: "320ms" }}
+            >
+              <label style={{ display: "grid", gap: 6, ...label }}>
                 Store
-                <select className="field" style={{ width: 230 }} value={store} onChange={(e) => setStore(e.target.value as "WV" | "UWS")} data-testid="store-select">
+                <select className="field" style={{ width: 220 }} value={store} onChange={(e) => setStore(e.target.value as "WV" | "UWS")} data-testid="store-select">
                   <option value="WV">West Village</option>
                   <option value="UWS">Upper West Side</option>
                 </select>
               </label>
-              <label style={{ display: "grid", gap: 4, color: "var(--muted)", fontSize: 15 }}>
+              <label style={{ display: "grid", gap: 6, ...label }}>
                 Case and slot
-                <input className="field" style={{ width: 240 }} placeholder="Case B, slot 14" value={slot} onChange={(e) => setSlot(e.target.value)} data-testid="slot-input" />
+                <input className="field" style={{ width: 220 }} placeholder="Case B, slot 14" value={slot} onChange={(e) => setSlot(e.target.value)} data-testid="slot-input" />
               </label>
-              <div style={{ marginLeft: 12 }}>
-                <button type="button" className="btn btn-primary" style={{ fontSize: 20, padding: "12px 26px" }} disabled={phase === "listing"} onClick={list}>
+              {listError && <div role="alert" style={{ color: "var(--critical)", fontWeight: 500, fontSize: 14, alignSelf: "center" }}>{listError}</div>}
+              <div style={{ marginLeft: "auto", textAlign: "right" }}>
+                <button type="button" className="btn btn-primary" style={{ padding: "10px 22px" }} disabled={phase === "listing"} onClick={list}>
                   {phase === "listing" ? "Listing on Shopify" : "List on Shopify"}
                 </button>
-                <div style={{ color: "var(--muted)", fontSize: 15, marginTop: 4 }}>Point of Sale and Online Store, quantity 1</div>
+                <div className="muted" style={{ fontSize: 12.5, marginTop: 4 }}>Point of Sale and Online Store, quantity 1</div>
               </div>
-              {listError && <div role="alert" style={{ color: "var(--red)", fontWeight: 600 }}>{listError}</div>}
             </section>
           ) : listed && (
-            <section className="panel step-in" aria-label="Listed" data-testid="listed" style={{ padding: "22px 26px", borderColor: "var(--green)" }}>
-              <div style={{ color: "var(--green)", fontSize: 26, fontWeight: 800 }}>Listed on Shopify</div>
-              <div style={{ fontSize: 20, marginTop: 6 }}>
-                <span className="condensed" style={{ fontSize: 24 }}>{listed.card.sku}</span>, {listed.card.label}, {listed.card.locationName}, {listed.card.caseSlot}, {money(listed.card.priceCents)}, qty 1
+            <section className="step-in" aria-label="Listed" data-testid="listed" style={{ padding: "16px 20px", borderRadius: 16, background: "var(--success-soft)", border: "1px solid #BBF7D0", display: "flex", alignItems: "center", gap: 14 }}>
+              <CheckCircle2 size={22} strokeWidth={1.75} color="#15803D" />
+              <div style={{ minWidth: 0 }}>
+                <div style={{ color: "#166534", fontWeight: 600 }}>Listed on Shopify</div>
+                <div style={{ fontSize: 14, color: "#166534" }}>
+                  <span className="num">{listed.card.sku}</span>, {listed.card.label}, {listed.card.locationName}, {listed.card.caseSlot}, {money(listed.card.priceCents)}, quantity 1
+                </div>
               </div>
-              <div style={{ display: "flex", gap: 24, marginTop: 14, alignItems: "center" }}>
-                <a className="btn btn-primary" href={listed.storefrontUrl}>View on online store</a>
+              <div style={{ marginLeft: "auto", display: "flex", gap: 10, flex: "none" }}>
                 <button type="button" className="btn" onClick={() => { setPhase("idle"); setSlot(""); }}>Scan another</button>
+                <a className="btn btn-primary" style={{ textDecoration: "none" }} href={listed.storefrontUrl}>View on online store</a>
               </div>
             </section>
           )}

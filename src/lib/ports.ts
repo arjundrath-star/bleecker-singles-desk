@@ -64,4 +64,6 @@ export interface ShopifyGateway {
   setQuantity(card: CardRow, qty: 0 | 1, reason: string): Promise<void>;
   updatePrice(card: CardRow, priceCents: number): Promise<void>;
   storefrontUrl(card: CardRow): string;
+  /** Live only: record a POS sale as a real Shopify order (decrements inventory itself). */
+  recordPosSale?(card: CardRow, locationId: LocationId): Promise<{ orderName: string; corrected: boolean }>;
 }

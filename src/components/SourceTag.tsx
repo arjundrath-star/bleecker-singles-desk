@@ -1,11 +1,9 @@
 export type SourceKind = "Live" | "Sample data" | "Simulated" | "Demo data" | string;
 
-export default function SourceTag({ kind, light }: { kind: SourceKind; light?: boolean }) {
-  const color = kind === "Live" ? "var(--green)" : light ? "#55577a" : "var(--muted)";
+export default function SourceTag({ kind }: { kind: SourceKind; light?: boolean }) {
   return (
-    <span
-      style={{ color, border: `1px solid ${color}`, borderRadius: 6, padding: "1px 8px", fontSize: 15, fontWeight: 600, whiteSpace: "nowrap" }}
-    >
+    <span className="pill" style={{ border: "1px solid var(--border)", color: "var(--text-muted)", background: "var(--surface)", padding: "1px 8px", fontSize: 12 }}>
+      {kind === "Live" && <span aria-hidden className="dot" style={{ background: "var(--success)" }} />}
       {kind}
     </span>
   );

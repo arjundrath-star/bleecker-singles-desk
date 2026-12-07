@@ -1,76 +1,115 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #141634;
-  --panel: #1E2150;
-  --line: #34386E;
-  --ink: #F3F4FF;
-  --muted: #A7A9D6;
-  --orange: #FF8A3D;
-  --violet: #7C5CFF;
-  --green: #3DDC97;
-  --amber: #FFC24B;
-  --red: #FF5D6C;
-  --sticker: #282C63;
+  --canvas: #F3F4F6;
+  --surface: #FFFFFF;
+  --surface-muted: #F9FAFB;
+  --border: #E5E7EB;
+  --text: #111827;
+  --text-muted: #6B7280;
+  --accent: #3F8E53;
+  --accent-strong: #2F6E40;
+  --accent-soft: #3F8E531A;
+  --success: #16A34A; --success-soft: #DCFCE7;
+  --warning: #B45309; --warning-soft: #FEF3C7;
+  --critical: #DC2626; --critical-soft: #FEE2E2;
+  --info: #2563EB; --info-soft: #DBEAFE;
+  --shadow-card: 0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.08);
+  --shadow-pop: 0 12px 32px rgba(16,24,40,.14), 0 2px 6px rgba(16,24,40,.08);
+
+  /* Legacy names from the first build, mapped onto the light tokens. */
+  --bg: var(--surface-muted);
+  --panel: var(--surface);
+  --line: var(--border);
+  --ink: var(--text);
+  --muted: var(--text-muted);
+  --orange: var(--accent);
+  --violet: var(--accent);
+  --green: var(--success);
+  --amber: var(--warning);
+  --red: var(--critical);
 }
 
 @theme inline {
-  --color-bg: var(--bg);
-  --color-panel: var(--panel);
-  --color-line: var(--line);
-  --color-ink: var(--ink);
-  --color-muted: var(--muted);
-  --color-orange: var(--orange);
-  --color-violet: var(--violet);
-  --color-green: var(--green);
-  --color-amber: var(--amber);
-  --color-red: var(--red);
-  --font-sans: var(--font-archivo);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-inter);
 }
 
-html, body { background: var(--bg); color: var(--ink); }
+html, body { background: var(--canvas); color: var(--text); }
 body {
-  font-family: var(--font-archivo), system-ui, sans-serif;
-  font-size: 18px;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 15px;
   line-height: 1.5;
-  font-stretch: 100%;
+  -webkit-font-smoothing: antialiased;
 }
+a { color: var(--accent-strong); }
 
-:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.condensed { font-stretch: 75%; font-weight: 800; }
-.page-title { font-size: 34px; font-weight: 700; line-height: 1.2; }
-.big-count { font-size: 40px; font-weight: 800; font-stretch: 75%; line-height: 1.1; }
+.num, .condensed { font-variant-numeric: tabular-nums; font-weight: 600; }
+.page-title { font-size: 24px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
+.big-count { font-size: 30px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.muted { color: var(--text-muted); }
 
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.panel, .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-card); }
+.card-pad { padding: 24px; }
+.card-title { font-size: 16px; font-weight: 600; }
 
 .btn {
-  display: inline-flex; align-items: center; gap: 8px;
-  border-radius: 6px; padding: 10px 18px; font-weight: 700; font-size: 18px;
-  border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 10px; padding: 9px 16px; font-weight: 600; font-size: 15px; line-height: 1.3;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
+  transition: background 160ms ease-out, border-color 160ms ease-out, box-shadow 160ms ease-out;
+  box-shadow: 0 1px 2px rgba(16,24,40,.05);
 }
-.btn:hover { border-color: var(--muted); }
-.btn-primary { background: var(--orange); border-color: var(--orange); color: #1a1230; }
-.btn-primary:hover { background: #ff9b57; border-color: #ff9b57; }
+.btn:hover { background: var(--surface-muted); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+.btn-ghost { background: transparent; border-color: transparent; box-shadow: none; color: var(--text-muted); }
+.btn-ghost:hover { background: var(--surface-muted); color: var(--text); }
+.btn-sm { padding: 6px 12px; font-size: 14px; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .field {
-  background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
-  padding: 8px 12px; color: var(--ink); font-size: 18px; width: 100%;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 8px 12px; color: var(--text); font-size: 15px; width: 100%;
+  transition: border-color 160ms ease-out, box-shadow 160ms ease-out;
 }
+.field:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 
-/* Motion is limited to: scan steps appearing, sold-out flash, pull ticket toast. */
-@keyframes step-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.step-in { animation: step-in 260ms ease-out both; }
-@keyframes draw { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
-.callout-line { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: draw 520ms ease-out forwards; }
-@keyframes flash-red { 0%, 60% { background: rgba(255, 93, 108, 0.35); } 100% { background: transparent; } }
+.pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.dot { width: 6px; height: 6px; border-radius: 999px; background: currentColor; flex: none; }
+
+.data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.data-table th { text-align: left; font-weight: 500; font-size: 13px; color: var(--text-muted); background: var(--surface-muted); padding: 10px 16px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.data-table td { padding: 0 16px; height: 60px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tbody tr { transition: background 160ms ease-out; }
+.data-table tbody tr:hover { background: var(--surface-muted); }
+.right { text-align: right !important; }
+
+.tabs { display: flex; gap: 4px; }
+.tab { padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--text-muted); cursor: pointer; border: none; background: transparent; transition: background 160ms ease-out, color 160ms ease-out; }
+.tab:hover { color: var(--text); background: var(--surface-muted); }
+.tab[aria-selected="true"] { background: var(--accent-soft); color: var(--accent-strong); }
+
+/* Motion: scan fields filling in, sold-out highlight, pull ticket toast. */
+@keyframes step-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.step-in { animation: step-in 180ms ease-out both; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.fade-in { animation: fade-in 180ms ease-out both; }
+@keyframes flash-red { 0%, 60% { background: var(--critical-soft); } 100% { background: transparent; } }
 .flash-red { animation: flash-red 1400ms ease-out; }
-@keyframes flash-sold { 0%, 50% { background: rgba(255, 138, 61, 0.28); } 100% { background: transparent; } }
+@keyframes flash-sold { 0%, 50% { background: #FEF3C7; } 100% { background: transparent; } }
 .flash-sold { animation: flash-sold 1400ms ease-out; }
-@keyframes toast-in { from { transform: translateX(120%); } to { transform: none; } }
-.toast-in { animation: toast-in 320ms ease-out both; }
+@keyframes toast-in { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+.toast-in { animation: toast-in 200ms ease-out both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .step-in, .callout-line, .flash-red, .flash-sold, .toast-in { animation: none !important; stroke-dashoffset: 0 !important; }
+  .step-in, .fade-in, .flash-red, .flash-sold, .toast-in { animation: none !important; }
 }

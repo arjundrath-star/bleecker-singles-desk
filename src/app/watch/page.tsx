@@ -18,10 +18,7 @@ export default async function WatchPage() {
       marketMoved: r.marketMoved, aging: r.aging, needsManager: r.needsManager,
     }));
   return (
-    <Nav active="watch" title="Price watch" {...shell}>
-      <p style={{ color: "var(--muted)", marginBottom: 20, maxWidth: 1000 }}>
-        Cards in stock 30, 60 or 90+ days, or whose market moved 10% or more. Every reprice needs a person to approve it. Changes of 15% or more need a manager.
-      </p>
+    <Nav active="watch" title="Price watch" description="Every reprice needs a person to approve it. Changes of 15% or more need a manager." {...shell}>
       <WatchList items={items} role={shell.role} />
     </Nav>
   );

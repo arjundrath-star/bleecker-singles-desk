@@ -92,7 +92,26 @@ export async function recordSale(
   const result = tx.immediate();
   if (result.ok) {
     const card = getCard(db, cardId)!;
-    await syncQuantity(db, deps.gateway ?? getGateway(), card, 0, "sold");
+    const gw = deps.gateway ?? getGateway();
+    if (channel === "pos" && gw.recordPosSale) {
+      const loc = locationId ?? card.location_id;
+      try {
+        const { orderName, corrected } = await gw.recordPosSale(card, loc);
+        logEvent(db, {
+          card_id: card.id, type: "system", channel: "pos", location_id: loc,
+          message: `Simulated POS sale, created through the Shopify Admin API: order ${orderName} for ${card.sku}.` +
+            (corrected ? " Shopify decremented the other store, so both levels were set to 0." : ""),
+        });
+      } catch (err) {
+        logEvent(db, {
+          card_id: card.id, type: "system", channel: "system", location_id: loc,
+          message: `Shopify order failed for ${card.sku}: ${(err as Error).message}`,
+        });
+        await syncQuantity(db, gw, card, 0, "sold");
+      }
+    } else {
+      await syncQuantity(db, gw, card, 0, "sold");
+    }
   }
   return result;
 }

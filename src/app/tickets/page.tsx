@@ -11,7 +11,6 @@ export default async function TicketsPage() {
   const shell = await shellProps();
   return (
     <Nav active="tickets" title="Pull tickets" {...shell}>
-      <p style={{ color: "var(--muted)", marginBottom: 18 }}>Online orders waiting for staff to take the card out of the display case.</p>
       <TicketList initial={openTickets(getDb())} />
     </Nav>
   );

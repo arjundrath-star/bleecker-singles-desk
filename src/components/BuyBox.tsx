@@ -38,13 +38,13 @@ export default function BuyBox({ initial }: { initial: CardView }) {
 
   return (
     <div>
-      <div style={{ fontSize: 34, fontWeight: 800, margin: "18px 0 22px" }}>{money(card.priceCents)}</div>
+      <div style={{ fontSize: 34, fontWeight: 600, margin: "18px 0 22px" }}>{money(card.priceCents)}</div>
       <div className={flash ? "flash-sold" : undefined} style={{ borderRadius: 8, padding: 4, margin: -4, maxWidth: 420 }}>
         {card.available ? (
           <button
             type="button"
             onClick={() => setAdded(true)}
-            style={{ width: "100%", background: "#16173A", color: "#fff", fontWeight: 700, fontSize: 20, padding: "16px 0", borderRadius: 6, cursor: "pointer" }}
+            style={{ width: "100%", background: "#111827", color: "#fff", fontWeight: 600, fontSize: 17, padding: "14px 0", borderRadius: 10, cursor: "pointer" }}
           >
             Add to cart
           </button>
@@ -52,13 +52,13 @@ export default function BuyBox({ initial }: { initial: CardView }) {
           <button
             type="button"
             disabled
-            style={{ width: "100%", background: "#D6D7E6", color: "#55577a", fontWeight: 700, fontSize: 20, padding: "16px 0", borderRadius: 6 }}
+            style={{ width: "100%", background: "#E5E7EB", color: "#6B7280", fontWeight: 600, fontSize: 17, padding: "14px 0", borderRadius: 10 }}
           >
             Sold out
           </button>
         )}
       </div>
-      <p style={{ fontSize: 16, color: "#55577a", marginTop: 12 }}>
+      <p style={{ fontSize: 16, color: "#6B7280", marginTop: 12 }}>
         {card.available
           ? added ? "Added to cart." : `One available. In the case at ${card.locationName}.`
           : "This one-of-a-kind card has sold."}

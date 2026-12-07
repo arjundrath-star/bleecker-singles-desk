@@ -44,16 +44,16 @@ export default function Toast() {
       role="status"
       className="toast-in"
       style={{
-        position: "fixed", right: 32, bottom: 32, zIndex: 50, width: 460, background: "var(--panel)",
-        border: "2px solid var(--orange)", borderRadius: 10, padding: "18px 22px",
-        boxShadow: "0 18px 50px rgba(0,0,0,0.45)", color: "var(--ink)",
+        position: "fixed", right: 32, bottom: 32, zIndex: 50, width: 420, background: "var(--surface)",
+        border: "1px solid var(--border)", borderLeft: "4px solid var(--critical)", borderRadius: 14, padding: "16px 20px",
+        boxShadow: "var(--shadow-pop)", color: "var(--text)",
       }}
     >
-      <div style={{ fontSize: 21, fontWeight: 600, lineHeight: 1.35 }}>
-        <span style={{ color: "var(--orange)", fontWeight: 800 }}>Pull now:</span> {c.label}, {c.locationName}, {c.caseSlot}
+      <div style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.45 }}>
+        <span style={{ color: "#B91C1C", fontWeight: 600 }}>Pull now:</span> {c.label}, {c.locationName}, {c.caseSlot}
       </div>
-      <div style={{ color: "var(--muted)", fontSize: 16, marginTop: 6 }}>
-        Online order {ticket.orderRef}. <a href="/tickets" style={{ color: "var(--ink)", textDecoration: "underline" }}>Open pull tickets</a>
+      <div style={{ color: "var(--text-muted)", fontSize: 13.5, marginTop: 6 }}>
+        Online order {ticket.orderRef}. <a href="/tickets" style={{ color: "var(--accent-strong)", fontWeight: 600 }}>Open pull tickets</a>
       </div>
     </div>
   );

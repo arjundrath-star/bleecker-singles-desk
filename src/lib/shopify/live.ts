@@ -37,12 +37,16 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { getDb, repoRoot } from "../db";
+import { logEvent } from "../events";
 import { cardLabel, handleFor } from "../ids";
 import type { CardRow, LocationId, ShopifyGateway, ShopifyIds } from "../ports";
 
 export const DEFAULT_API_VERSION = "2026-10";
 
 type Token = { value: string; expiresAt: number };
+type GqlExtensions = {
+  cost?: { throttleStatus?: { maximumAvailable: number; currentlyAvailable: number; restoreRate: number } };
+};
 type GqlError = { message: string; extensions?: { code?: string } };
 type UserError = { field?: string[] | null; message: string; code?: string | null };
 
@@ -150,6 +154,26 @@ const COLLECTION_BY_HANDLE = /* GraphQL */ `
   }
 `;
 
+const ORDER_CREATE = /* GraphQL */ `
+  mutation orderCreate($order: OrderCreateOrderInput!, $options: OrderCreateOptionsInput) {
+    orderCreate(order: $order, options: $options) {
+      order { id name }
+      userErrors { field message }
+    }
+  }
+`;
+
+const INVENTORY_NODES = /* GraphQL */ `
+  query inventoryNodes($ids: [ID!]!) {
+    nodes(ids: $ids) {
+      ... on InventoryItem {
+        id
+        inventoryLevels(first: 5) { nodes { location { id } quantities(names: ["available"]) { quantity } } }
+      }
+    }
+  }
+`;
+
 type ProductNode = {
   id: string;
   handle: string;
@@ -214,6 +238,11 @@ export class LiveShopify implements ShopifyGateway {
    * throttled. Throws on HTTP errors and on top-level `errors`. Callers check userErrors.
    */
   async gql<T>(query: string, variables: Record<string, unknown> = {}): Promise<T> {
+    return (await this.gqlFull<T>(query, variables)).data;
+  }
+
+  /** Like gql, but also returns the response extensions (query cost and throttle status). */
+  async gqlFull<T>(query: string, variables: Record<string, unknown> = {}): Promise<{ data: T; extensions?: GqlExtensions }> {
     const url = `https://${shopDomain()}/admin/api/${this.apiVersion()}/graphql.json`;
     let refreshed = false;
     for (let attempt = 0; ; attempt++) {
@@ -234,7 +263,7 @@ export class LiveShopify implements ShopifyGateway {
       }
       const text = await res.text();
       if (!res.ok) throw new Error(`Shopify GraphQL HTTP ${res.status}: ${text.slice(0, 500)}`);
-      let body: { data?: T; errors?: GqlError[] };
+      let body: { data?: T; errors?: GqlError[]; extensions?: GqlExtensions };
       try {
         body = JSON.parse(text);
       } catch {
@@ -248,7 +277,7 @@ export class LiveShopify implements ShopifyGateway {
         throw new Error(`Shopify GraphQL error: ${body.errors.map((e) => e.message).join("; ")}`);
       }
       if (!body.data) throw new Error("Shopify GraphQL response had no data");
-      return body.data;
+      return { data: body.data, extensions: body.extensions };
     }
   }
 
@@ -272,9 +301,12 @@ export class LiveShopify implements ShopifyGateway {
     );
     const ids: { onlineStore?: string; pos?: string } = {};
     for (const p of data.publications.nodes) {
-      const label = (p.catalog?.title ?? p.name ?? "").toLowerCase();
-      if (!ids.onlineStore && label === "online store") ids.onlineStore = p.id;
-      if (!ids.pos && label === "point of sale") ids.pos = p.id;
+      // Verified on the live store (2026-12-07): name is "Online Store" / "Point of Sale" and
+      // catalog.title is "Channel Catalog <n> for Online Store", so match either form.
+      const labels = [p.name ?? "", p.catalog?.title ?? ""].map((l) => l.trim().toLowerCase());
+      const is = (ch: string) => labels.some((l) => l === ch || l.endsWith(` for ${ch}`));
+      if (!ids.onlineStore && is("online store")) ids.onlineStore = p.id;
+      if (!ids.pos && is("point of sale")) ids.pos = p.id;
     }
     this.publicationIds = ids;
     return ids;
@@ -451,6 +483,128 @@ export class LiveShopify implements ShopifyGateway {
     assertNoUserErrors("productVariantsBulkUpdate", data.productVariantsBulkUpdate.userErrors);
   }
 
+  // ---------- sales and detection ----------
+
+  /** Available quantity per Shopify location gid for each inventory item, in one batched nodes() query. */
+  async inventoryLevels(inventoryItemIds: string[]): Promise<{ levels: Map<string, Map<string, number>>; available?: number }> {
+    const { data, extensions } = await this.gqlFull<{
+      nodes: ({ id: string; inventoryLevels?: { nodes: { location: { id: string }; quantities: { quantity: number }[] }[] } } | null)[];
+    }>(INVENTORY_NODES, { ids: inventoryItemIds });
+    const levels = new Map<string, Map<string, number>>();
+    for (const n of data.nodes) {
+      if (!n?.inventoryLevels) continue;
+      const m = new Map<string, number>();
+      for (const l of n.inventoryLevels.nodes) m.set(l.location.id, l.quantities[0]?.quantity ?? 0);
+      levels.set(n.id, m);
+    }
+    return { levels, available: extensions?.cost?.throttleStatus?.currentlyAvailable };
+  }
+
+  /**
+   * Simulated POS sale: a real Shopify order for the card's variant, created through the Admin API with
+   * inventoryBehaviour DECREMENT_OBEYING_POLICY. orderCreate takes no location, so Shopify picks one.
+   * Afterwards we read the item's levels at both stores; if the card's own location is not 0 (Shopify
+   * decremented the other store), we set both explicitly with inventorySetQuantities.
+   */
+  async recordPosSale(card: CardRow, locationId: LocationId): Promise<{ orderName: string; corrected: boolean }> {
+    if (!card.shopify_variant_id || !card.shopify_inventory_item_id) throw new Error(`Card ${card.sku} has no Shopify variant`);
+    const data = await this.gql<{ orderCreate: { order: { id: string; name: string } | null; userErrors: UserError[] } }>(
+      ORDER_CREATE,
+      {
+        order: {
+          lineItems: [{ variantId: card.shopify_variant_id, quantity: 1 }],
+          financialStatus: "PAID",
+          tags: ["simulated-pos", `store-${locationId.toLowerCase()}`],
+          note: `Simulated POS sale at ${locationId}, created through the Shopify Admin API by Bleecker Singles Desk.`,
+        },
+        options: { inventoryBehaviour: "DECREMENT_OBEYING_POLICY", sendReceipt: false },
+      },
+    );
+    assertNoUserErrors("orderCreate", data.orderCreate.userErrors);
+    if (!data.orderCreate.order) throw new Error("Shopify orderCreate returned no order");
+
+    const ours = this.shopifyLocationId(card.location_id);
+    const { levels } = await this.inventoryLevels([card.shopify_inventory_item_id]);
+    const byLoc = levels.get(card.shopify_inventory_item_id) ?? new Map<string, number>();
+    const wrong = [...byLoc.entries()].some(([loc, q]) => (loc === ours ? q !== 0 : q < 0));
+    if (wrong) {
+      const fix = await this.gql<{ inventorySetQuantities: { userErrors: UserError[] } }>(INVENTORY_SET, {
+        idempotencyKey: randomUUID(),
+        input: {
+          name: "available",
+          reason: "correction",
+          referenceDocumentUri: `bleecker-singles-desk://card/${encodeURIComponent(card.sku)}?reason=pos-location-fix`,
+          quantities: [...byLoc.keys()].map((loc) => ({
+            inventoryItemId: card.shopify_inventory_item_id,
+            locationId: loc,
+            quantity: 0,
+            changeFromQuantity: null,
+          })),
+        },
+      });
+      assertNoUserErrors("inventorySetQuantities", fix.inventorySetQuantities.userErrors);
+      console.warn(`[shopify] orderCreate for ${card.sku} decremented the wrong location; set all levels to 0`);
+    }
+    return { orderName: data.orderCreate.order.name, corrected: wrong };
+  }
+
+  /**
+   * Poll Shopify inventory for listed cards every 2 s in one batched nodes(ids:) query. When a card's
+   * available quantity drops to 0, log "Shopify reports <SKU> sold out" and, if our DB still has it on
+   * sale, mark it sold. Backs off while the throttle bucket is below 200 points.
+   */
+  startInventoryPoll(intervalMs = 2000): void {
+    const g = globalThis as unknown as { __sdShopifyPoll?: boolean };
+    if (g.__sdShopifyPoll) return;
+    g.__sdShopifyPoll = true;
+    const last = new Map<string, number>();
+    const tick = async () => {
+      let delay = intervalMs;
+      try {
+        const db = getDb();
+        const since = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+        const cards = db
+          .prepare(
+            `SELECT * FROM cards WHERE shopify_inventory_item_id LIKE 'gid://shopify/InventoryItem/%'
+               AND shopify_inventory_item_id NOT LIKE '%/mock-%'
+               AND (status = 'listed' OR (status = 'sold' AND sold_at > ?))
+             ORDER BY id DESC LIMIT 250`,
+          )
+          .all(since) as CardRow[];
+        if (cards.length) {
+          const { levels, available } = await this.inventoryLevels(cards.map((c) => c.shopify_inventory_item_id!));
+          if (available !== undefined && available < 200) delay = Math.max(intervalMs, 10_000);
+          for (const c of cards) {
+            const m = levels.get(c.shopify_inventory_item_id!);
+            if (!m) continue;
+            const qty = [...m.values()].reduce((a, b) => a + Math.max(0, b), 0);
+            const prev = last.get(c.sku);
+            last.set(c.sku, qty);
+            if (qty > 0 || (prev !== undefined && prev === 0)) continue;
+            // Sold-out transition, or first sight of a card we still list as available.
+            const fresh = getCardRow(c.id);
+            if (prev === undefined && fresh?.available !== 1) continue;
+            db.transaction(() => {
+              const at = new Date().toISOString();
+              db.prepare(
+                "UPDATE cards SET status = 'sold', available = 0, sold_at = ?, sold_channel = 'pos' WHERE id = ? AND available = 1",
+              ).run(at, c.id);
+              logEvent(db, {
+                card_id: c.id, type: "system", channel: "system", location_id: c.location_id, created_at: at,
+                message: `Shopify reports ${c.sku} sold out`,
+              });
+            }).immediate();
+          }
+        }
+      } catch (e) {
+        delay = Math.max(intervalMs, 10_000);
+        console.warn(`[shopify] inventory poll failed: ${(e as Error).message}`);
+      }
+      setTimeout(tick, delay).unref?.();
+    };
+    setTimeout(tick, intervalMs).unref?.();
+  }
+
   storefrontUrl(card: CardRow): string {
     let shop: string;
     try {
@@ -470,4 +624,8 @@ function toIds(p: ProductNode): ShopifyIds {
 
 function escapeHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function getCardRow(id: number): CardRow | undefined {
+  return getDb().prepare("SELECT * FROM cards WHERE id = ?").get(id) as CardRow | undefined;
 }

@@ -73,6 +73,31 @@ async function ensureLocations(shop: LiveShopify) {
       console.log(`location ${loc.name}: created ${id}`);
     }
     db.prepare("UPDATE locations SET shopify_location_id = ? WHERE id = ?").run(id, loc.id);
+    await ensureLocalPickup(shop, loc.name, id);
+  }
+}
+
+/**
+ * Locations added through locationAdd are not in any shipping profile, so Online Store counts
+ * their stock as not sellable and every single shows "Sold out" (verified 2026-12-07:
+ * sellableOnlineQuantity 0 with available 1). Local pickup makes a location's stock sellable
+ * online. Needs the write_shipping scope; without it, print the admin fix and continue.
+ */
+async function ensureLocalPickup(shop: LiveShopify, name: string, id: string) {
+  try {
+    const res = await shop.gql<{ locationLocalPickupEnable: { userErrors: UserError[] } }>(
+      `mutation pickup($s: DeliveryLocationLocalPickupEnableInput!) {
+        locationLocalPickupEnable(localPickupSettings: $s) { localPickupSettings { pickupTime } userErrors { field message code } }
+      }`,
+      { s: { locationId: id, pickupTime: "ONE_HOUR" } },
+    );
+    assertNoUserErrors("locationLocalPickupEnable", res.locationLocalPickupEnable.userErrors);
+    console.log(`location ${name}: local pickup on`);
+  } catch (e) {
+    console.warn(
+      `location ${name}: could not enable local pickup (${(e as Error).message}). Online Store will show its singles as sold out ` +
+        `until you add write_shipping, or in Shopify admin enable Settings > Shipping and delivery > Local pickup for ${name}.`,
+    );
   }
 }
 
@@ -105,7 +130,8 @@ async function ensureCollections(shop: LiveShopify): Promise<Record<string, stri
 }
 
 async function ensureStoreProducts(shop: LiveShopify, collections: Record<string, string>) {
-  for (const p of STORE_PRODUCTS) {
+  const limit = Number(process.env.SETUP_LIMIT ?? 0) || Infinity;
+  for (const p of STORE_PRODUCTS.slice(0, limit)) {
     const existing = await shop.findProductByHandle(p.handle);
     if (existing) {
       console.log(`store product ${p.handle}: exists ${existing.productId}`);
@@ -141,9 +167,10 @@ function needsPush(card: CardRow): boolean {
 
 async function pushCards(shop: LiveShopify) {
   const db = getDb();
-  const cards = (db.prepare("SELECT * FROM cards WHERE status IN ('listed','held') ORDER BY id").all() as CardRow[]).filter(
-    needsPush,
-  );
+  const limit = Number(process.env.SETUP_LIMIT ?? 0) || Infinity;
+  const cards = (db.prepare("SELECT * FROM cards WHERE status IN ('listed','held') ORDER BY id").all() as CardRow[])
+    .filter(needsPush)
+    .slice(0, limit);
   console.log(`cards to push: ${cards.length}`);
   const save = db.prepare(
     `UPDATE cards SET shopify_product_id = ?, shopify_variant_id = ?, shopify_inventory_item_id = ?, shopify_handle = ?

@@ -1,13 +1,10 @@
 export function daysColor(d: number): string {
-  if (d >= 90) return "var(--red)";
-  if (d >= 60) return "var(--amber)";
-  if (d >= 30) return "#D9B978"; // muted amber
-  return "var(--ink)";
+  return d >= 90 ? "var(--critical)" : "var(--text)";
 }
 
-export default function DaysInStock({ days, size = 17 }: { days: number; size?: number }) {
+export default function DaysInStock({ days, size = 14 }: { days: number; size?: number }) {
   return (
-    <span className="condensed" style={{ color: daysColor(days), fontSize: size + 3 }}>
+    <span className="num" style={{ color: daysColor(days), fontSize: size }}>
       {days}
     </span>
   );

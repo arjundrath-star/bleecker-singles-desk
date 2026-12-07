@@ -10,8 +10,8 @@ export const dynamic = "force-dynamic";
 
 function Box({ title }: { title: string }) {
   return (
-    <div style={{ aspectRatio: "3 / 4", borderRadius: 8, background: "#E7E8F3", display: "flex", alignItems: "flex-end", padding: 16 }}>
-      <span style={{ fontWeight: 700, color: "#3b3d63", fontSize: 17 }}>{title}</span>
+    <div style={{ aspectRatio: "3 / 4", borderRadius: 8, background: "#F3F4F6", display: "flex", alignItems: "flex-end", padding: 16 }}>
+      <span style={{ fontWeight: 700, color: "#374151", fontSize: 17 }}>{title}</span>
     </div>
   );
 }
@@ -30,9 +30,9 @@ export default function StorePage() {
         {section("singles", "Singles", singles.map((c) => (
           <Link key={c.id} href={`/store/${c.handle}`} style={{ display: "block" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={c.imageUrl ?? ""} alt={c.name} style={{ width: "100%", aspectRatio: "3 / 4", objectFit: "cover", borderRadius: 8, background: "#E7E8F3", opacity: c.available ? 1 : 0.55 }} />
+            <img src={c.imageUrl ?? ""} alt={c.name} style={{ width: "100%", aspectRatio: "3 / 4", objectFit: "cover", borderRadius: 8, background: "#F3F4F6", opacity: c.available ? 1 : 0.55 }} />
             <div style={{ fontWeight: 600, marginTop: 8, fontSize: 17 }}>{c.name}{c.grade ? ` ${c.grade}` : ""}</div>
-            <div style={{ fontSize: 16, color: "#55577a" }}>{c.available ? money(c.priceCents) : "Sold out"}</div>
+            <div style={{ fontSize: 16, color: "#6B7280" }}>{c.available ? money(c.priceCents) : "Sold out"}</div>
           </Link>
         )))}
         {(["Sealed", "Preorders", "Memorabilia"] as const).map((col) =>
@@ -40,7 +40,7 @@ export default function StorePage() {
             <div key={p.handle}>
               <Box title={p.title} />
               <div style={{ fontWeight: 600, marginTop: 8, fontSize: 17 }}>{p.title}</div>
-              <div style={{ fontSize: 16, color: "#55577a" }}>{money(p.priceCents)}{p.note ? `. ${p.note}` : ""}</div>
+              <div style={{ fontSize: 16, color: "#6B7280" }}>{money(p.priceCents)}{p.note ? `. ${p.note}` : ""}</div>
             </div>
           ))),
         )}
