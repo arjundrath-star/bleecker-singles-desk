@@ -17,7 +17,6 @@ export default function StoreChrome({ children }: { children: React.ReactNode })
             <Link href="/store#preorders">Preorders</Link>
             <Link href="/store#memorabilia">Memorabilia</Link>
           </nav>
-          <span style={{ marginLeft: "auto", fontSize: 16, color: "#55577a" }}>West Village and Upper West Side, New York</span>
         </div>
       </header>
       <div style={{ flex: 1 }}>{children}</div>

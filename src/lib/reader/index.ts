@@ -15,12 +15,12 @@ export function normalizeName(name: string): string {
   return name
     .trim()
     .split(/\s+/)
-    .map((w) => (KEEP_CAPS.has(w) || w !== w.toUpperCase() ? w : w.charAt(0) + w.slice(1).toLowerCase().replace(/([-'])(\w)/g, (_m, a, b) => a + b.toUpperCase())))
+    .map((w) => (KEEP_CAPS.has(w) || w.length <= 3 || w !== w.toUpperCase() ? w : w.charAt(0) + w.slice(1).toLowerCase().replace(/([-'])(\w)/g, (_m, a, b) => a + b.toUpperCase())))
     .join(" ");
 }
 
 function tidy(r: CardReading): CardReading {
-  return { ...r, name: normalizeName(r.name) };
+  return { ...r, name: normalizeName(r.name), set_name: normalizeName(r.set_name) };
 }
 
 export function defaultReader(): CardReader {

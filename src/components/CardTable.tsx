@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { justSold } from "@/lib/ids";
 import type { CardView } from "@/lib/views";
 import DaysInStock from "./DaysInStock";
 import PriceSticker from "./PriceSticker";
@@ -10,7 +11,9 @@ const td: React.CSSProperties = { padding: "10px 12px", borderTop: "1px solid va
 
 export default function CardTable({ initial, store }: { initial: CardView[]; store: "ALL" | "WV" | "UWS" }) {
   const [cards, setCards] = useState(initial);
-  const [flash, setFlash] = useState<Record<number, string>>({});
+  const [flash, setFlash] = useState<Record<number, string>>(() =>
+    Object.fromEntries(initial.filter((c) => c.status === "sold" && justSold(c)).map((c) => [c.id, "flash-sold"])),
+  );
   const prev = useRef(new Map(initial.map((c) => [c.id, c.status])));
 
   useEffect(() => {

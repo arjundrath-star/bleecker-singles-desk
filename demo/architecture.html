@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Singles Desk architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #141634; --panel: #1E2150; --line: #34386E; --ink: #F3F4FF; --muted: #A7A9D6;
+    --orange: #FF8A3D; --violet: #7C5CFF; --green: #3DDC97; --amber: #FFC24B;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1920px; height: 1080px; background: var(--bg); color: var(--ink); font-family: Archivo, sans-serif; position: relative; overflow: hidden; }
+  h1 { position: absolute; left: 80px; top: 86px; font-size: 46px; font-weight: 700; }
+  .sub { position: absolute; left: 80px; top: 150px; font-size: 24px; color: var(--muted); }
+  .zone { position: absolute; top: 250px; height: 600px; border: 1px dashed var(--line); border-radius: 14px; padding: 26px 28px; }
+  .zone h2 { font-size: 28px; font-weight: 700; margin-bottom: 4px; }
+  .zone .note { font-size: 19px; color: var(--muted); margin-bottom: 22px; }
+  .box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 22px; margin-bottom: 18px; }
+  .box .t { font-size: 25px; font-weight: 700; }
+  .box .d { font-size: 19px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+  .desk { border: 2px solid var(--orange); }
+  .desk .t { font-size: 32px; }
+  .feature { display: flex; gap: 12px; align-items: baseline; font-size: 23px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .feature:first-of-type { border-top: none; }
+  .feature b { color: var(--orange); font-stretch: 75%; font-weight: 800; font-size: 24px; min-width: 26px; }
+  .feature span.m { color: var(--muted); font-size: 18px; display: block; }
+  .tag { display: inline-block; font-size: 16px; font-weight: 600; border: 1px solid currentColor; border-radius: 6px; padding: 0 8px; margin-left: 8px; vertical-align: 3px; }
+  .live { color: var(--green); } .sample { color: var(--muted); } .sim { color: var(--muted); }
+  svg { position: absolute; left: 0; top: 0; pointer-events: none; }
+  .lbl { font: 600 20px Archivo, sans-serif; fill: var(--ink); }
+  .foot { position: absolute; left: 80px; bottom: 70px; font-size: 20px; color: var(--muted); }
+</style>
+</head>
+<body>
+  <h1>Singles Desk plugs into the Shopify Bleecker already runs</h1>
+  <div class="sub">It adds the work of creating and maintaining one-of-a-kind singles. Storefront, payments and POS stay as they are.</div>
+
+  <section class="zone" style="left: 80px; width: 520px;">
+    <h2>Bleecker's existing systems</h2>
+    <div class="note">Unchanged</div>
+    <div class="box" id="online"><div class="t">Shopify online store <span class="tag sim">Simulated</span></div><div class="d">Sealed, preorders, memorabilia, and now singles</div></div>
+    <div class="box" id="pos"><div class="t">Shopify POS <span class="tag sim">Simulated</span></div><div class="d">iPad and card reader at each counter</div></div>
+    <div class="box"><div class="t">West Village</div><div class="d">96 Christopher St. Display cases A to D</div></div>
+    <div class="box"><div class="t">Upper West Side</div><div class="d">185 W 80th St. Display cases A to C</div></div>
+  </section>
+
+  <section class="zone" style="left: 720px; width: 520px; border-color: var(--orange);">
+    <h2>What we add</h2>
+    <div class="note">One small app, staff only</div>
+    <div class="box desk" id="desk">
+      <div class="t">Singles Desk</div>
+      <div style="margin-top: 14px;">
+        <div class="feature"><b>1</b><div>Scan to list<span class="m">Photo in, Shopify product out: unique SKU, quantity 1</span></div></div>
+        <div class="feature"><b>2</b><div>Availability guard<span class="m">A sale on either channel sells it everywhere, pull tickets for online orders</span></div></div>
+        <div class="feature"><b>3</b><div>Price watch<span class="m">Flags aging and market moves, a person approves every reprice</span></div></div>
+        <div class="feature"><b>4</b><div>Audit log in SQLite<span class="m">Append-only, enforced by database triggers</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="zone" style="left: 1360px; width: 480px;">
+    <h2>Data sources</h2>
+    <div class="note">Read only</div>
+    <div class="box" id="claude"><div class="t">Claude Haiku</div><div class="d">Reads the label: name, number, grade, cert. Its only job.</div></div>
+    <div class="box" id="tcg"><div class="t">TCGplayer market <span class="tag live">Live</span></div><div class="d">Raw card prices via the pokemontcg.io API</div></div>
+    <div class="box" id="ebay"><div class="t">eBay sold comps <span class="tag sample">Sample data</span></div><div class="d">Graded card prices. Illustrative fixtures in this prototype</div></div>
+  </section>
+
+  <svg width="1920" height="1080" viewBox="0 0 1920 1080">
+    <defs>
+      <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FF8A3D"/></marker>
+      <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#A7A9D6"/></marker>
+    </defs>
+    <!-- desk -> shopify: new product -->
+    <path d="M 747 450 C 670 450, 660 402, 575 402" fill="none" stroke="#FF8A3D" stroke-width="3" marker-end="url(#a)"/>
+    <text class="lbl" x="606" y="344">new product,</text>
+    <text class="lbl" x="606" y="368">quantity 1</text>
+    <!-- shopify -> desk: sales -->
+    <path d="M 575 515 C 660 515, 670 570, 745 570" fill="none" stroke="#A7A9D6" stroke-width="3" marker-end="url(#b)"/>
+    <text class="lbl" x="606" y="616">sales and</text>
+    <text class="lbl" x="606" y="640">stock changes</text>
+    <!-- desk -> claude: label photo -->
+    <path d="M 1213 410 C 1290 410, 1300 410, 1385 410" fill="none" stroke="#FF8A3D" stroke-width="3" marker-end="url(#a)"/>
+    <text class="lbl" x="1246" y="394">label photo</text>
+    <!-- sources -> desk: prices -->
+    <path d="M 1387 540 C 1300 540, 1300 610, 1215 610" fill="none" stroke="#A7A9D6" stroke-width="3" marker-end="url(#b)"/>
+    <path d="M 1387 666 C 1300 666, 1300 612, 1220 610" fill="none" stroke="#A7A9D6" stroke-width="3"/>
+    <text class="lbl" x="1250" y="530">prices</text>
+  </svg>
+
+  <div class="foot">Prototype for NYU Stern TECH-UB 1. Shopify is simulated in the demo; the live Shopify code path is written and needs store credentials.</div>
+</body>
+</html>

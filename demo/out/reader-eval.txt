@@ -1,0 +1,36 @@
+Reader eval, 2026-12-07T19:15:27.420Z, fresh reads (cache skipped)
+Number match compares the part before the slash without leading zeros (023 = 23, 230/193 = 230). Name match ignores case.
+
+mega-charizard-x-ex-mep-023-psa9.jpg  (23.6 s, source claude-cli, confidence 0.97)
+  pass  name         got "Mega Charizard X ex"  expected "Mega Charizard X ex"
+  pass  number       got "023"  expected "023"
+  pass  language     got "EN"  expected "EN"
+  pass  grader       got "PSA"  expected "PSA"
+  pass  grade        got "9"  expected "9"
+  pass  cert_number  got "168056873"  expected "168056873"
+
+mega-gengar-ex-m2a-230-psa9-jp.jpg  (23.6 s, source claude-cli, confidence 0.93)
+  pass  name         got "Mega Gengar ex"  expected "Mega Gengar ex"
+  pass  number       got "230"  expected "230/193"
+  pass  language     got "JP"  expected "JP"
+  pass  grader       got "PSA"  expected "PSA"
+  pass  grade        got "9"  expected "9"
+  pass  cert_number  got "167704134"  expected "167704134"
+
+emolga-rc23-raw.jpg  (23.4 s, source claude-cli, confidence 0.85)
+  pass  name         got "Emolga"  expected "Emolga"
+  pass  number       got "RC23/RC25"  expected "RC23"
+  pass  language     got "EN"  expected "EN"
+  pass  grader       got null  expected null
+  pass  grade        got null  expected null
+  pass  cert_number  got null  expected null
+
+tynamo-blk-113-raw.jpg  (19.6 s, source claude-cli, confidence 0.9)
+  pass  name         got "Tynamo"  expected "Tynamo"
+  pass  number       got "113/086"  expected "113/086"
+  pass  language     got "EN"  expected "EN"
+  pass  grader       got null  expected null
+  pass  grade        got null  expected null
+  pass  cert_number  got null  expected null
+
+Total: 24 of 24 fields correct.

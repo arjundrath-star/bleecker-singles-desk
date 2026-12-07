@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { money } from "@/lib/ids";
+import { justSold } from "@/lib/ids";
 import type { CardView } from "@/lib/views";
 
 /** Polls the card every second so the button flips to Sold out without a reload. */
@@ -9,6 +10,14 @@ export default function BuyBox({ initial }: { initial: CardView }) {
   const [flash, setFlash] = useState(false);
   const [added, setAdded] = useState(false);
   const was = useRef(initial.available);
+
+  useEffect(() => {
+    if (!initial.available && justSold(initial)) {
+      setFlash(true);
+      const t = setTimeout(() => setFlash(false), 1500);
+      return () => clearTimeout(t);
+    }
+  }, [initial]);
 
   useEffect(() => {
     const id = setInterval(async () => {

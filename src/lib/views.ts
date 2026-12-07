@@ -23,6 +23,7 @@ export type CardView = {
   status: "listed" | "held" | "sold";
   available: boolean;
   soldChannel: "pos" | "online" | null;
+  soldAt: string | null;
   imageUrl: string | null;
   thumbUrl: string | null;
   handle: string | null;
@@ -42,7 +43,7 @@ export function toCardView(c: CardRow, today = new Date()): CardView {
     locationId: c.location_id, locationName: loc, caseSlot: c.case_slot,
     where: `${c.location_id}, ${c.case_slot ?? "no slot"}`,
     priceCents: c.list_price_cents, days: daysInStock(c.listed_at, today), status: c.status,
-    available: c.available === 1, soldChannel: c.sold_channel,
+    available: c.available === 1, soldChannel: c.sold_channel, soldAt: c.sold_at,
     imageUrl: photoUrl(c, 900), thumbUrl: c.photo_path ? photoUrl(c, 140) : c.catalog_image_url?.replace("_hires", "") ?? null,
     handle: c.shopify_handle, listedAt: c.listed_at,
   };

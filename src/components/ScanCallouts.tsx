@@ -7,8 +7,8 @@ type Band = { top: number; bottom: number } | null;
 const PH = 520; // photo height
 const PW = 390; // photo width, 3:4
 const LIST_X = 520; // where the field list starts
-const ROW_H = 92;
-const ROW_Y0 = 34;
+const ROW_H = 84;
+const ROW_Y0 = 8;
 
 type Row = { key: "name" | "number" | "grade" | "cert" | "language"; label: string; anchor: [number, number] | null };
 

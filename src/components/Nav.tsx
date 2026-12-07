@@ -57,7 +57,6 @@ export default function Nav({ active, title, role, store, shopifyBadge, openTick
                     display: "flex", justifyContent: "space-between", alignItems: "center",
                     padding: "10px 12px", borderRadius: 6, fontWeight: on ? 700 : 500,
                     background: on ? "var(--panel)" : "transparent", color: on ? "var(--ink)" : "var(--muted)",
-                    borderLeft: on ? "3px solid var(--violet)" : "3px solid transparent",
                   }}
                 >
                   {l.label}

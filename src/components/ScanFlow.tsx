@@ -188,6 +188,9 @@ export default function ScanFlow({ defaultStore }: { defaultStore: "WV" | "UWS" 
                     )}
                   </div>
                 )}
+                {price?.source === "ebay_sold_sample" && price.comps.some((c) => !c.used) && (
+                  <p style={{ color: "var(--muted)", fontSize: 15, marginTop: 6 }}>Struck through: outside the date window or an outlier, not used.</p>
+                )}
                 {price?.explanation && <p style={{ marginTop: 14, fontSize: 19, fontWeight: 600 }}>{price.explanation}</p>}
               </div>
               <div>

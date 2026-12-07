@@ -41,3 +41,8 @@ export function money(cents: number): string {
   const d = cents / 100;
   return "$" + (Number.isInteger(d) ? d.toLocaleString("en-US") : d.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 }
+
+/** Sold in the last 20 seconds: screens that open right after a sale flash it once. */
+export function justSold(c: { soldAt: string | null }): boolean {
+  return !!c.soldAt && Date.now() - new Date(c.soldAt).getTime() < 20_000;
+}
